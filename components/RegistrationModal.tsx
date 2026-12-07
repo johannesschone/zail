@@ -104,7 +104,7 @@ export default function RegistrationModal({
     setIsSubmitting(true);
     try {
       const validCrew = crewMembers.map((c) => c.trim()).filter(Boolean);
-      const effectiveBoatClass = selectedClass || (initialBoatClass || 'Einheitsklasse');
+      const effectiveBoatClass = selectedClass || (initialBoatClass || 'One-Design');
 
       await regattaService.addRegistration(regattaId, {
         teamName: skipperName.trim(),
@@ -146,7 +146,7 @@ export default function RegistrationModal({
           <div className="flex items-center space-x-2">
             <UserPlus className="w-5 h-5 text-sky-600" />
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Meldung zur Regatta</h2>
+              <h2 className="text-lg font-bold text-slate-900">Regatta Registration</h2>
               <p className="text-xs text-slate-500 truncate max-w-sm">{regattaName}</p>
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function RegistrationModal({
             <CheckCircle className="w-16 h-16 text-emerald-500 animate-bounce" />
             <h3 className="text-2xl font-bold text-slate-900">Registration Confirmed!</h3>
             <p className="text-slate-500 text-sm">
-              Skipper <span className="text-sky-600 font-semibold">{skipperName}</span> ist jetzt erfolgreich registriert.
+              Skipper <span className="text-sky-600 font-semibold">{skipperName}</span> has been registered successfully.
             </p>
           </div>
         ) : isDeadlinePassed ? (
@@ -197,7 +197,7 @@ export default function RegistrationModal({
                 )}
                 {paymentInfo && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
-                    <span className="text-xs font-bold text-slate-700">Bank- &amp; Zahlungsdaten</span>
+                    <span className="text-xs font-bold text-slate-700">Bank &amp; Payment Details</span>
                     <p className="text-xs text-slate-600 whitespace-pre-wrap">{paymentInfo}</p>
                   </div>
                 )}
@@ -208,12 +208,12 @@ export default function RegistrationModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Skipper / Steuermann *
+                  Skipper / Helmsman *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Vorname Nachname"
+                  placeholder="First Last"
                   value={skipperName}
                   onChange={(e) => setSkipperName(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition-all"
@@ -228,7 +228,7 @@ export default function RegistrationModal({
                   <input
                     type="text"
                     required
-                    placeholder="Vereinsname"
+                    placeholder="Club name"
                     value={club}
                     onChange={(e) => setClub(e.target.value)}
                     className="col-span-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition-all"
@@ -250,11 +250,11 @@ export default function RegistrationModal({
               {!isLeague && (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Segelnummer
+                    Sail Number
                   </label>
                   <input
                     type="text"
-                    placeholder="z.B. GER-219100"
+                    placeholder="e.g. GER-219100"
                     value={sailNumber}
                     onChange={(e) => setSailNumber(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition-all"
@@ -264,7 +264,7 @@ export default function RegistrationModal({
 
               <div className={isLeague ? 'sm:col-span-2' : ''}>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                  <span>Bootsklasse</span>
+                  <span>Boat Class</span>
                   {classes && classes.length > 1 ? (
                     <span className="text-[10px] text-sky-600 font-semibold">
                       Select Class
@@ -272,7 +272,7 @@ export default function RegistrationModal({
                   ) : !isYardstick ? (
                     <span className="flex items-center space-x-1 text-[10px] text-slate-500 lowercase font-medium">
                       <Lock className="w-3 h-3 text-slate-400" />
-                      <span>festgelegt</span>
+                      <span>fixed</span>
                     </span>
                   ) : null}
                 </label>
@@ -285,7 +285,7 @@ export default function RegistrationModal({
                   >
                     {classes.map((c, idx) => (
                       <option key={idx} value={c.name}>
-                        {c.name} {c.entryFeeEur ? `(${c.entryFeeEur} €)` : ''} {c.crewSize ? `• ${c.crewSize === 1 ? 'Einhand' : `${c.crewSize} Personen`}` : ''}
+                        {c.name} {c.entryFeeEur ? `(€${c.entryFeeEur})` : ''} {c.crewSize ? `• ${c.crewSize === 1 ? 'Single-handed' : `${c.crewSize} crew`}` : ''}
                       </option>
                     ))}
                   </select>
@@ -294,12 +294,12 @@ export default function RegistrationModal({
                     type="text"
                     value={selectedClass}
                     onChange={(e) => setSelectedClass(e.target.value)}
-                    placeholder="z.B. Folkeboot, Melges 24"
+                    placeholder="e.g. Folkboat, Melges 24"
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition-all"
                   />
                 ) : (
                   <div className="flex items-center justify-between bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800">
-                    <span>{selectedClass || initialBoatClass || 'Einheitsklasse'}</span>
+                    <span>{selectedClass || initialBoatClass || 'One-Design'}</span>
                     <Lock className="w-3.5 h-3.5 text-slate-400" />
                   </div>
                 )}
@@ -310,7 +310,7 @@ export default function RegistrationModal({
             {isYardstick && (
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Yardstick-Zahl (DSV)
+                  Yardstick Rating
                 </label>
                 <input
                   type="number"
@@ -328,14 +328,14 @@ export default function RegistrationModal({
             <div className="border-t border-slate-100 pt-4 space-y-3">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
                 <Phone className="w-3.5 h-3.5 text-sky-500" />
-                <span>Kontakt- &amp; Erreichbarkeitsdaten *</span>
+                <span>Contact &amp; Availability Details *</span>
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center space-x-1">
                     <Mail className="w-3 h-3 text-slate-400" />
-                    <span>E-Mail-Adresse *</span>
+                    <span>Email Address *</span>
                   </label>
                   <input
                     type="email"
@@ -350,7 +350,7 @@ export default function RegistrationModal({
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center space-x-1">
                     <Phone className="w-3 h-3 text-slate-400" />
-                    <span>Telefon / Mobilnummer *</span>
+                    <span>Phone / Mobile Number *</span>
                   </label>
                   <input
                     type="tel"
@@ -367,11 +367,11 @@ export default function RegistrationModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center space-x-1">
-                    <span>Notfallkontakt Name</span>
+                    <span>Emergency Contact Name</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="z.B. Maria Schmidt (Partner/Eltern)"
+                    placeholder="e.g. Maria Schmidt (Partner/Parent)"
                     value={emergencyContactName}
                     onChange={(e) => setEmergencyContactName(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition-all"
@@ -380,7 +380,7 @@ export default function RegistrationModal({
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center space-x-1">
-                    <span>Notfallkontakt Telefon</span>
+                    <span>Emergency Contact Phone</span>
                   </label>
                   <input
                     type="tel"
@@ -417,7 +417,7 @@ export default function RegistrationModal({
                     inputMode="numeric"
                     maxLength={4}
                     required
-                    placeholder="z.B. 4829"
+                    placeholder="e.g. 4829"
                     value={competitorPin}
                     onChange={(e) => {
                       setCompetitorPin(e.target.value.replace(/\D/g, '').slice(0, 4));
@@ -441,7 +441,7 @@ export default function RegistrationModal({
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
                   <Users className="w-3.5 h-3.5 text-sky-500" />
-                  <span>Crew-Mitglieder ({isSingleHanded ? '0' : neededCrewCount})</span>
+                  <span>Crew Members ({isSingleHanded ? '0' : neededCrewCount})</span>
                 </label>
                 {!isSingleHanded && (
                   <span className="text-[11px] text-slate-500 font-medium">
@@ -453,7 +453,7 @@ export default function RegistrationModal({
               {isSingleHanded ? (
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                   <Users className="w-4 h-4 text-sky-600 shrink-0" />
-                  <span>Einhand-Klasse ({selectedClass}): Nur Steuermann, keine weiteren Crewmitglieder erforderlich.</span>
+                  <span>Single-handed class ({selectedClass}): Skipper only, no additional crew required.</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -482,14 +482,14 @@ export default function RegistrationModal({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
               >
-                Abbrechen
+                Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-slate-900 shadow-lg shadow-sky-600/20 transition-all disabled:opacity-50"
+                className="px-6 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition-all disabled:opacity-50"
               >
-                {isSubmitting ? 'Wird registriert...' : 'Verbindlich melden'}
+                {isSubmitting ? 'Submitting...' : 'Submit Registration'}
               </button>
             </div>
 

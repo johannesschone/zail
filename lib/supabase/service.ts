@@ -193,6 +193,7 @@ function mapRegistrationToRow(r: Partial<Registration>): any {
   if (r.contactEmail !== undefined) row.contact_email = r.contactEmail;
   if (r.contactPhone !== undefined) row.contact_phone = r.contactPhone;
   
+  if (r.competitorPin !== undefined) row.competitor_pin = r.competitorPin || null;
   if (r.emergencyContactName !== undefined || r.emergencyContactPhone !== undefined || r.contactInfo !== undefined || r.competitorPin !== undefined) {
     row.contact_info = JSON.stringify({
       note: r.contactInfo || '',
@@ -987,9 +988,39 @@ export const regattaService = {
   },
 
   async updateRegistration(teamId: string, updates: Partial<Registration>): Promise<void> {
+    initClientStorage();
+    const existingMem = memoryRegistrations.find(r => r.id === teamId);
+
     if (isSupabaseConfigured && supabase) {
       try {
-        const row = mapRegistrationToRow(updates);
+        let mergedForContact = updates;
+        const needsContactMerge =
+          updates.emergencyContactName !== undefined ||
+          updates.emergencyContactPhone !== undefined ||
+          updates.contactInfo !== undefined ||
+          updates.competitorPin !== undefined;
+
+        let currentReg: Registration | undefined = existingMem;
+        if (!currentReg) {
+          const { data: existingRow } = await supabase
+            .from('registrations')
+            .select('*')
+            .eq('id', teamId)
+            .maybeSingle();
+          if (existingRow) currentReg = mapRegistrationFromRow(existingRow);
+        }
+
+        if (needsContactMerge && currentReg) {
+          mergedForContact = {
+            ...updates,
+            contactInfo: updates.contactInfo !== undefined ? updates.contactInfo : currentReg.contactInfo,
+            emergencyContactName: updates.emergencyContactName !== undefined ? updates.emergencyContactName : currentReg.emergencyContactName,
+            emergencyContactPhone: updates.emergencyContactPhone !== undefined ? updates.emergencyContactPhone : currentReg.emergencyContactPhone,
+            competitorPin: updates.competitorPin !== undefined ? updates.competitorPin : currentReg.competitorPin,
+          };
+        }
+
+        const row = mapRegistrationToRow(mergedForContact);
         delete row.id;
         const { error } = await supabase
           .from('registrations')
@@ -997,15 +1028,58 @@ export const regattaService = {
           .eq('id', teamId);
 
         if (error) throw error;
+
+        // Sync updated teamName / clubShort inside flight mappings
+        if ((updates.teamName !== undefined || updates.clubShort !== undefined || updates.skipperName !== undefined) && currentReg?.regattaId) {
+          const nextTeamName = updates.teamName ?? currentReg.teamName ?? updates.skipperName ?? currentReg.skipperName;
+          const nextClubShort = updates.clubShort ?? currentReg.clubShort;
+          const { data: regFlights } = await supabase
+            .from('league_flights')
+            .select('id, mappings')
+            .eq('regatta_id', currentReg.regattaId);
+          if (regFlights) {
+            for (const fl of regFlights) {
+              if (!Array.isArray(fl.mappings)) continue;
+              let changed = false;
+              const updatedMappings = fl.mappings.map((m: any) => {
+                if (m.teamId === teamId) {
+                  changed = true;
+                  return {
+                    ...m,
+                    teamName: nextTeamName,
+                    clubShort: nextClubShort,
+                  };
+                }
+                return m;
+              });
+              if (changed) {
+                await supabase
+                  .from('league_flights')
+                  .update({ mappings: updatedMappings })
+                  .eq('id', fl.id);
+              }
+            }
+          }
+        }
       } catch (err) {
         console.warn(`Supabase updateRegistration error:`, err);
       }
     }
 
-    initClientStorage();
     const reg = memoryRegistrations.find(r => r.id === teamId);
     if (reg) {
       Object.assign(reg, updates);
+      if (updates.teamName !== undefined || updates.clubShort !== undefined || updates.skipperName !== undefined) {
+        const nextTeamName = reg.teamName || reg.skipperName;
+        const nextClubShort = reg.clubShort;
+        memoryFlights.forEach(f => {
+          if (f.regattaId === reg.regattaId && Array.isArray(f.mappings)) {
+            f.mappings = f.mappings.map(m =>
+              m.teamId === teamId ? { ...m, teamName: nextTeamName, clubShort: nextClubShort } : m
+            );
+          }
+        });
+      }
     }
     notifySubscribers();
   },

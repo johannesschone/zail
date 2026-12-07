@@ -232,10 +232,10 @@ export default function NoticeBoard({
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                       <div className="flex items-center space-x-2">
                         <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-800 border border-slate-200">
-                          Wettfahrt {p.raceNumber}
+                          Race {p.raceNumber}
                         </span>
                         <span className="text-xs font-bold text-slate-500">
-                          Fall-ID: {p.id.slice(-6).toUpperCase()}
+                          Case ID: {p.id.slice(-6).toUpperCase()}
                         </span>
                       </div>
 
@@ -257,10 +257,10 @@ export default function NoticeBoard({
                           {isScheduled
                             ? 'Hearing Scheduled'
                             : isDecided
-                            ? 'Entschieden'
+                            ? 'Decided'
                             : isDismissed
-                            ? 'Abgewiesen'
-                            : 'Eingereicht / In Terminierung'}
+                            ? 'Dismissed'
+                            : 'Submitted / Scheduling'}
                         </span>
                       </span>
                     </div>
@@ -277,9 +277,9 @@ export default function NoticeBoard({
                         )}
                       </div>
                       <div>
-                        <span className="text-slate-500 font-bold block mb-0.5">Gegner (Protestee):</span>
+                        <span className="text-slate-500 font-bold block mb-0.5">Protestee:</span>
                         <span className="font-bold text-slate-900">
-                          {p.protestedTeamName || 'Unbekannt / Wettfahrtleitung'}
+                          {p.protestedTeamName || 'Unknown / Race Committee'}
                         </span>
                         {p.protestedSailNo && (
                           <span className="ml-1.5 px-1.5 py-0.5 rounded bg-white text-slate-700 font-mono text-[11px] border border-slate-200">
@@ -292,11 +292,11 @@ export default function NoticeBoard({
                     {/* Rule & Incident */}
                     <div className="text-xs space-y-1">
                       <div>
-                        <span className="text-slate-500 font-bold">Betroffene Regel: </span>
+                        <span className="text-slate-500 font-bold">Alleged Rule: </span>
                         <span className="font-semibold text-slate-900">{p.ruleViolated}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 font-bold">Beschreibung: </span>
+                        <span className="text-slate-500 font-bold">Description: </span>
                         <span className="text-slate-700">{p.description}</span>
                       </div>
                     </div>
@@ -306,14 +306,14 @@ export default function NoticeBoard({
                       <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div className="flex items-center space-x-2 text-sky-900 font-bold">
                           <Calendar className="w-4 h-4 text-sky-600" />
-                          <span>Verhandlungszeit:</span>
+                          <span>Hearing Time:</span>
                           <span className="font-mono text-sm text-sky-950 font-black">
-                            {p.hearingTime || 'Wird bekanntgegeben'}
+                            {p.hearingTime || 'To be announced'}
                           </span>
                         </div>
                         <div className="flex items-center space-x-2 text-sky-900 font-bold">
                           <MapPin className="w-4 h-4 text-sky-600" />
-                          <span>Ort / Raum:</span>
+                          <span>Location / Room:</span>
                           <span className="font-semibold text-sky-950">
                             {p.hearingLocation || 'Race Office / Jury Room'}
                           </span>
@@ -326,7 +326,7 @@ export default function NoticeBoard({
                       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
                         <div className="font-black flex items-center space-x-1.5 mb-1 text-emerald-800">
                           <CheckCircle2 className="w-4 h-4" />
-                          <span>Jury-Entscheidung:</span>
+                          <span>Jury Decision:</span>
                         </div>
                         <p className="font-medium text-emerald-950">{p.decision}</p>
                       </div>

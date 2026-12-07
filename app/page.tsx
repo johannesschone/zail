@@ -33,13 +33,12 @@ function formatWindTimestamp(isoString?: string): string {
     const d = new Date(isoString);
     const today = new Date();
     const isToday = d.toDateString() === today.toDateString();
-    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
     if (isToday) {
-      return `Heute, ${time} Uhr`;
+      return `Today, ${time}`;
     }
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    return `${day}.${month}. ${time} Uhr`;
+    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `${dateStr}, ${time}`;
   } catch {
     return '';
   }
@@ -176,8 +175,27 @@ export default function HomePage() {
         : featuredRegistrations.length)
     : 0;
 
-  // Available classes for quick filter
-  const availableClasses = ['all', 'ILCA 7', '49er', 'J/70', 'Yardstick', 'Drachen'];
+  // Available classes dynamically extracted across all regattas for quick filter
+  const availableClasses = useMemo(() => {
+    const classSet = new Set<string>();
+    regattas.forEach((r) => {
+      if (r.classes && r.classes.length > 0) {
+        r.classes.forEach((c) => {
+          const trimmed = c.name?.trim();
+          if (trimmed) classSet.add(trimmed);
+        });
+      }
+      if (r.boatClass) {
+        r.boatClass.split(',').forEach((part) => {
+          const trimmed = part.trim();
+          if (trimmed && (!r.classes || r.classes.length === 0)) {
+            classSet.add(trimmed);
+          }
+        });
+      }
+    });
+    return ['all', ...Array.from(classSet).sort((a, b) => a.localeCompare(b))];
+  }, [regattas]);
 
   const todayDateStr = new Date().toISOString().split('T')[0];
 
@@ -187,12 +205,18 @@ export default function HomePage() {
       r.name.toLowerCase().includes(query) ||
       r.location.toLowerCase().includes(query) ||
       (r.boatClass && r.boatClass.toLowerCase().includes(query)) ||
+      (r.classes && r.classes.some((c) => c.name.toLowerCase().includes(query))) ||
       (r.organizerClub && r.organizerClub.toLowerCase().includes(query));
 
     if (!matchesSearch) return false;
 
     if (selectedClass !== 'all') {
-      if (!r.boatClass || !r.boatClass.toLowerCase().includes(selectedClass.toLowerCase())) {
+      const target = selectedClass.toLowerCase();
+      const matchesClassList = r.classes?.some((c) => c.name.trim().toLowerCase() === target);
+      const matchesBoatClass = r.boatClass
+        ? r.boatClass.split(',').some((part) => part.trim().toLowerCase() === target)
+        : false;
+      if (!matchesClassList && !matchesBoatClass) {
         return false;
       }
     }
@@ -236,12 +260,12 @@ export default function HomePage() {
                 ) : featuredStatus === 'completed' ? (
                   <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>BEENDETES EVENT</span>
+                    <span>COMPLETED EVENT</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    <span>ANSTEHENDES EVENT</span>
+                    <span>UPCOMING EVENT</span>
                   </span>
                 )}
 
@@ -294,7 +318,7 @@ export default function HomePage() {
                   <Users className="w-4 h-4 text-purple-400 shrink-0" />
                   <span>
                     {featuredEvent.type === 'league'
-                      ? `${featuredRegistrationCount} gemeldete Vereine`
+                      ? `${featuredRegistrationCount} registered clubs`
                       : `${featuredRegistrationCount} registered boats`}
                   </span>
                 </div>
@@ -369,7 +393,7 @@ export default function HomePage() {
                           <span className="text-[10px] text-slate-400">({entry.clubShort})</span>
                         </div>
                         <span className="font-mono text-sky-400 font-bold shrink-0 ml-2">
-                          {entry.netPoints.toFixed(1)} Pkt
+                          {entry.netPoints.toFixed(1)} pts
                         </span>
                       </div>
                     ))
@@ -413,7 +437,7 @@ export default function HomePage() {
               </div>
 
               <Link
-                href={`/regattas/${featuredEvent.id}`}
+                href={hasCompletedRaces ? `/regattas/${featuredEvent.id}?tab=results` : `/regattas/${featuredEvent.id}?tab=entries`}
                 className="block text-center text-xs text-sky-400 hover:text-sky-300 font-semibold pt-1"
               >
                 {hasCompletedRaces ? 'View Full Standings →' : 'View Entry List & Register →'}
@@ -486,7 +510,7 @@ export default function HomePage() {
             <button
               key={cls}
               onClick={() => setSelectedClass(cls)}
-              className={`px-3 py-1 rounded-lg transition-all ${
+              className={`px-3 py-1 rounded-lg whitespace-nowrap shrink-0 transition-all ${
                 selectedClass === cls
                   ? 'bg-slate-100 text-slate-900 font-bold border border-slate-300'
                   : 'hover:text-slate-700'
@@ -507,7 +531,7 @@ export default function HomePage() {
         ) : filteredRegattas.length === 0 ? (
           <div className="bg-white border border-slate-300 rounded-3xl p-16 text-center text-slate-500 space-y-3">
             <Compass className="w-12 h-12 mx-auto text-slate-600 mb-2" />
-            <h3 className="text-lg font-bold text-slate-900">Keine Regatten gefunden</h3>
+            <h3 className="text-lg font-bold text-slate-900">No Regattas Found</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Try adjusting your filters or create a new regatta as a Race Officer.
             </p>

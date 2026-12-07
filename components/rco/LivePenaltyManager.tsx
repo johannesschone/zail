@@ -40,7 +40,7 @@ export default function LivePenaltyManager({
     { type: 'RET', label: 'RET (Retired)', desc: 'Retired after incident / damage', color: 'bg-rose-600 hover:bg-rose-500 text-white' },
     { type: 'DNF', label: 'DNF (Did Not Finish)', desc: 'Did Not Finish / time limit expired', color: 'bg-orange-600 hover:bg-orange-500 text-white' },
     { type: 'DSQ', label: 'DSQ (Disqualifiziert)', desc: 'Disqualified by Protest / Jury Hearing', color: 'bg-red-700 hover:bg-red-600 text-white' },
-    { type: 'BFD', label: 'BFD (Schwarze Flagge)', desc: 'Black Flag Rule 30.4 Disqualification', color: 'bg-slate-900 hover:bg-slate-800 text-white border border-slate-700' },
+    { type: 'BFD', label: 'BFD (Black Flag)', desc: 'Black Flag Rule 30.4 Disqualification', color: 'bg-slate-900 hover:bg-slate-800 text-white border border-slate-700' },
     { type: 'UFD', label: 'UFD (U-Flag Disq.)', desc: 'U-Flag Rule 30.3 Disqualification', color: 'bg-purple-700 hover:bg-purple-600 text-white' },
     { type: 'RDG', label: 'RDG (Wiedergutmachung)', desc: 'Redress Given by Jury Decision', color: 'bg-sky-600 hover:bg-sky-500 text-white' },
     { type: 'OK', label: 'OK (Clear Penalty)', desc: 'Remove penalty / restore status', color: 'bg-emerald-600 hover:bg-emerald-500 text-white' },
@@ -112,7 +112,7 @@ export default function LivePenaltyManager({
               >
                 <span>{f.flightNumber > 1 ? `F${f.flightNumber} ` : ''}R{f.raceNumber}</span>
                 {hasPenalties && (
-                  <span className="w-2 h-2 rounded-full bg-amber-400" title="Strafen in diesem Rennen vergeben" />
+                  <span className="w-2 h-2 rounded-full bg-amber-400" title="Penalties assigned in this race" />
                 )}
               </button>
             );
@@ -122,7 +122,7 @@ export default function LivePenaltyManager({
 
       {!activeFlight ? (
         <div className="p-8 text-center text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">
-          Keine Wettfahrt vorhanden.
+          No race available.
         </div>
       ) : (
         <>

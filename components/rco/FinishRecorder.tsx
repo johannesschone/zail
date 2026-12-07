@@ -75,7 +75,7 @@ export default function FinishRecorder({
     setAdjustPos(existing?.finishPosition ? String(existing.finishPosition) : '');
     setAdjustNotes(
       existing?.notes ||
-      (avg !== null ? `Wiedergutmachung (RDG): Schnitt aus ${otherResults.length} Wettfahrten (${avg} Pkt)` : '')
+      (avg !== null ? `Redress (RDG): Average of ${otherResults.length} races (${avg} pts)` : '')
     );
   };
 
@@ -89,7 +89,7 @@ export default function FinishRecorder({
     const avg = Math.round((sum / otherResults.length) * 10) / 10;
     setAdjustPoints(avg);
     setAdjustStatus('RDG');
-    setAdjustNotes(`Wiedergutmachung (RDG): Schnitt aus ${otherResults.length} Wettfahrten (${avg} Pkt)`);
+    setAdjustNotes(`Redress (RDG): Average of ${otherResults.length} races (${avg} pts)`);
   };
 
   const handleSaveAdjustedResult = async () => {
@@ -639,14 +639,14 @@ export default function FinishRecorder({
                 return (
                   <div className="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
                     <div className="flex items-center justify-between font-bold text-sky-900">
-                      <span>Durchschnittspunkte (RRS A10(a))</span>
+                      <span>Average Points (RRS A10(a))</span>
                       <span className="font-mono text-xs bg-sky-200/80 px-2 py-0.5 rounded-lg">
-                        {avg !== null ? `${avg} Pkt` : 'Keine Vorrennen'}
+                        {avg !== null ? `${avg} pts` : 'No prior races'}
                       </span>
                     </div>
                     <p className="text-slate-600 text-[11px] leading-relaxed">
                       {count > 0
-                        ? `Berechnet aus ${count} anderen beendeten Wettfahrten dieser Serie.`
+                        ? `Calculated from ${count} other completed races in this series.`
                         : 'No other completed races recorded for this boat yet.'}
                     </p>
                     {avg !== null && (
@@ -666,7 +666,7 @@ export default function FinishRecorder({
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
                   <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Punkte (Points) *
+                    Points *
                   </label>
                   <input
                     type="number"
@@ -687,8 +687,8 @@ export default function FinishRecorder({
                     onChange={(e) => setAdjustStatus(e.target.value as PenaltyStatus)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-bold focus:outline-none focus:border-sky-500"
                   >
-                    <option value="OK">OK (Gewertet)</option>
-                    <option value="RDG">RDG (Redress / Wiedergutmachung)</option>
+                    <option value="OK">OK (Scored)</option>
+                    <option value="RDG">RDG (Redress Given)</option>
                     <option value="DNF">DNF (Did Not Finish)</option>
                     <option value="DSQ">DSQ (Disqualified)</option>
                     <option value="OCS">OCS (On Course Side)</option>
@@ -704,11 +704,11 @@ export default function FinishRecorder({
 
               <div>
                 <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Einlaufplatzierung (optional)
+                  Finish Position (optional)
                 </label>
                 <input
                   type="number"
-                  placeholder="z.B. 3 oder leer lassen bei RDG"
+                  placeholder="e.g. 3 or leave empty for RDG"
                   value={adjustPos}
                   onChange={(e) => setAdjustPos(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-sky-500"
@@ -721,7 +721,7 @@ export default function FinishRecorder({
                 </label>
                 <input
                   type="text"
-                  placeholder="z.B. Juryentscheidung Protest Nr. 2"
+                  placeholder="e.g. Jury decision Protest #2"
                   value={adjustNotes}
                   onChange={(e) => setAdjustNotes(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-sky-500"
@@ -734,7 +734,7 @@ export default function FinishRecorder({
                   onClick={() => setAdjustModalTeamId(null)}
                   className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold"
                 >
-                  Abbrechen
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -742,7 +742,7 @@ export default function FinishRecorder({
                   onClick={handleSaveAdjustedResult}
                   className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {isSaving ? 'Speichern...' : 'Ergebnis speichern'}
+                  {isSaving ? 'Saving...' : 'Save Result'}
                 </button>
               </div>
             </div>

@@ -37,13 +37,13 @@ export default function ProtestHearingDesk({
 
   // New Jury protest modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [initiatorType, setInitiatorType] = useState<'Jury / Schiedsgericht' | 'Wettfahrtleitung (RC)'>('Jury / Schiedsgericht');
+  const [initiatorType, setInitiatorType] = useState<'Jury / Protest Committee' | 'Race Committee (RC)'>('Jury / Protest Committee');
   const [jurySelectedFlightId, setJurySelectedFlightId] = useState(flights[0]?.id || '');
   const [juryProtestedTeamId, setJuryProtestedTeamId] = useState(registrations[0]?.id || '');
-  const [juryRuleViolated, setJuryRuleViolated] = useState('Regel 42 (Unerlaubter Vortrieb)');
-  const [juryIncidentTime, setJuryIncidentTime] = useState('An Tonne 1 (Luv)');
+  const [juryRuleViolated, setJuryRuleViolated] = useState('Rule 42 (Propulsion)');
+  const [juryIncidentTime, setJuryIncidentTime] = useState('At Mark 1 (Windward)');
   const [juryDescription, setJuryDescription] = useState('');
-  const [juryWitnesses, setJuryWitnesses] = useState('Jury-Boot 1');
+  const [juryWitnesses, setJuryWitnesses] = useState('Jury Boat 1');
   const [isSubmittingJuryProtest, setIsSubmittingJuryProtest] = useState(false);
 
   // Decision editing state
@@ -68,7 +68,7 @@ export default function ProtestHearingDesk({
 
   useEffect(() => {
     if (selectedProtest) {
-      setHearingTime(selectedProtest.hearingTime || '17:00 Uhr');
+      setHearingTime(selectedProtest.hearingTime || '17:00');
       setHearingLocation(selectedProtest.hearingLocation || 'Jury Room / Race Office');
       setDecisionText(selectedProtest.decision || '');
       setPenaltyToApply(selectedProtest.penaltyAwarded || 'DSQ');
@@ -84,7 +84,7 @@ export default function ProtestHearingDesk({
     });
     await loadProtests();
     onDataUpdated();
-    alert('Verhandlungstermin erfolgreich festgesetzt und im Schiedsgericht-Aushang aktualisiert.');
+    alert('Hearing schedule saved and published to the Official Notice Board.');
   };
 
   const handleSaveDecision = async () => {
@@ -99,7 +99,7 @@ export default function ProtestHearingDesk({
 
       // Also publish to Digital Notice Board
       await regattaService.addDocument(regattaId, {
-        title: `Jury-Urteil Protest #${selectedProtest.raceNumber} (${selectedProtest.initiatorSailNo} vs ${selectedProtest.protestedSailNo || 'Gegner'})`,
+        title: `Jury Decision Protest #${selectedProtest.raceNumber} (${selectedProtest.initiatorSailNo} vs ${selectedProtest.protestedSailNo || 'Protestee'})`,
         category: 'Jury Dec',
         fileUrl: '#',
         fileType: 'PDF',
@@ -132,12 +132,12 @@ export default function ProtestHearingDesk({
         initiatorTeamName: initiatorType,
         initiatorSailNo: 'JURY',
         protestedTeamId: protestedReg?.id,
-        protestedTeamName: protestedReg?.teamName || protestedReg?.skipperName || 'Segler',
+        protestedTeamName: protestedReg?.teamName || protestedReg?.skipperName || 'Sailor',
         protestedSailNo: isLeague ? undefined : protestedReg?.sailNumber,
         ruleViolated: juryRuleViolated.trim() || 'Rule 42 / RRS Breach',
-        incidentTime: juryIncidentTime.trim() || 'Auf der Bahn',
+        incidentTime: juryIncidentTime.trim() || 'On the course',
         description: juryDescription.trim() || 'Rule breach observed on the water by the Jury.',
-        witnesses: juryWitnesses.trim() || 'Jury Boot',
+        witnesses: juryWitnesses.trim() || 'Jury Boat',
         status: 'pending',
       });
 
@@ -163,7 +163,7 @@ export default function ProtestHearingDesk({
             <Scale className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Schiedsgericht & Protestverhandlungen (Jury Desk)</h2>
+            <h2 className="text-lg font-bold text-slate-900">Jury &amp; Protest Hearings (Jury Desk)</h2>
             <p className="text-xs text-slate-500">
               Review protests, schedule hearings, and apply disqualifications directly to scoring.
             </p>
@@ -185,7 +185,7 @@ export default function ProtestHearingDesk({
             className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all shrink-0"
           >
             <Plus className="w-4 h-4" />
-            <span>Protest gegen Segler einleiten</span>
+            <span>Open Protest Against Sailor</span>
           </button>
 
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">
@@ -215,7 +215,7 @@ export default function ProtestHearingDesk({
             className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition-all mt-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Jury-Protest gegen Boot/Segler anlegen</span>
+            <span>Create Jury Protest Against Boat/Sailor</span>
           </button>
         </div>
       ) : (
@@ -258,7 +258,7 @@ export default function ProtestHearingDesk({
                   </div>
 
                   <h4 className="text-xs font-bold text-slate-900 mb-1">
-                    {p.initiatorSailNo} vs {p.protestedSailNo || 'Gegner'}
+                    {p.initiatorSailNo} vs {p.protestedSailNo || 'Protestee'}
                   </h4>
                   <p className="text-[11px] text-slate-500 line-clamp-2">{p.ruleViolated}</p>
                 </button>
@@ -273,15 +273,15 @@ export default function ProtestHearingDesk({
               {/* Case Header */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-300">
                 <div>
-                  <span className="text-xs font-bold text-red-400">Fallakte: Race {selectedProtest.raceNumber}</span>
+                  <span className="text-xs font-bold text-red-400">Case File: Race {selectedProtest.raceNumber}</span>
                   <h3 className="text-lg font-black text-slate-900">
                     {selectedProtest.initiatorTeamName} ({selectedProtest.initiatorSailNo}) vs{' '}
-                    {selectedProtest.protestedTeamName || selectedProtest.protestedSailNo || 'Unbekannt'}
+                    {selectedProtest.protestedTeamName || selectedProtest.protestedSailNo || 'Unknown'}
                   </h3>
                 </div>
 
                 <span className="text-xs text-slate-500">
-                  Eingereicht: {new Date(selectedProtest.submittedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr
+                  Submitted: {new Date(selectedProtest.submittedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
                 </span>
               </div>
 
@@ -293,13 +293,13 @@ export default function ProtestHearingDesk({
                     <span className="text-slate-900 font-bold">{selectedProtest.ruleViolated}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 font-semibold block">Ort & Zeitpunkt des Vorfalls:</span>
+                    <span className="text-slate-500 font-semibold block">Location &amp; Time of Incident:</span>
                     <span className="text-slate-900">{selectedProtest.incidentTime}</span>
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 font-semibold block mb-1">Sachverhalt / Vorfallsschilderung:</span>
+                  <span className="text-slate-500 font-semibold block mb-1">Incident Description:</span>
                   <p className="text-slate-600 leading-relaxed bg-white p-3 rounded-xl border border-slate-300">
                     {selectedProtest.description}
                   </p>
@@ -307,7 +307,7 @@ export default function ProtestHearingDesk({
 
                 {selectedProtest.witnesses && (
                   <div>
-                    <span className="text-slate-500 font-semibold">Zeugen: </span>
+                    <span className="text-slate-500 font-semibold">Witnesses: </span>
                     <span className="text-slate-600">{selectedProtest.witnesses}</span>
                   </div>
                 )}
@@ -316,7 +316,7 @@ export default function ProtestHearingDesk({
               {/* Hearing Schedule */}
               <div className="space-y-3 pt-2">
                 <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  1. Verhandlung ansetzen
+                  1. Schedule Hearing
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -325,17 +325,17 @@ export default function ProtestHearingDesk({
                       type="text"
                       value={hearingTime}
                       onChange={(e) => setHearingTime(e.target.value)}
-                      placeholder="z.B. 16:30 Uhr"
+                      placeholder="e.g. 16:30"
                       className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500 block mb-1">Ort / Raum</label>
+                    <label className="text-[11px] text-slate-500 block mb-1">Location / Room</label>
                     <input
                       type="text"
                       value={hearingLocation}
                       onChange={(e) => setHearingLocation(e.target.value)}
-                      placeholder="z.B. Jury-Raum 2"
+                      placeholder="e.g. Jury Room 2"
                       className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                     />
                   </div>
@@ -352,7 +352,7 @@ export default function ProtestHearingDesk({
               {/* Jury Verdict & Penalty Action */}
               <div className="space-y-4 pt-4 border-t border-slate-300">
                 <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  2. Urteil sprechen & Strafe in Wertung buchen
+                  2. Issue Verdict &amp; Apply Penalty
                 </div>
 
                 <div className="flex items-center space-x-3">
@@ -365,7 +365,7 @@ export default function ProtestHearingDesk({
                         : 'bg-slate-50 text-slate-500 border-slate-300'
                     }`}
                   >
-                    Protest stattgegeben (Strafe anwenden)
+                    Protest Upheld (Apply Penalty)
                   </button>
                   <button
                     type="button"
@@ -376,7 +376,7 @@ export default function ProtestHearingDesk({
                         : 'bg-slate-50 text-slate-500 border-slate-300'
                     }`}
                   >
-                    Protest abgewiesen
+                    Protest Dismissed
                   </button>
                 </div>
 
@@ -389,10 +389,10 @@ export default function ProtestHearingDesk({
                         onChange={(e) => setPenaltyToApply(e.target.value as PenaltyStatus)}
                         className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500 font-bold"
                       >
-                        <option value="DSQ">DSQ (Disqualifikation - Max Punkte)</option>
-                        <option value="DNE">DNE (Nicht-streichbare Disqualifikation)</option>
-                        <option value="RDG">RDG (Wiedergutmachung / Average Points)</option>
-                        <option value="STP">STP (Punkte-Strafe)</option>
+                        <option value="DSQ">DSQ (Disqualification - Max Points)</option>
+                        <option value="DNE">DNE (Non-Discardable Disqualification)</option>
+                        <option value="RDG">RDG (Redress / Average Points)</option>
+                        <option value="STP">STP (Scoring Penalty)</option>
                       </select>
                     </div>
                   </div>
@@ -439,7 +439,7 @@ export default function ProtestHearingDesk({
                   <Scale className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Protest durch Schiedsgericht / Wettfahrtleitung</h3>
+                  <h3 className="text-base font-bold text-slate-900">Jury / Race Committee Protest</h3>
                   <p className="text-[11px] text-slate-500">Open official hearing under RRS 60.2 / 60.3</p>
                 </div>
               </div>
@@ -462,25 +462,25 @@ export default function ProtestHearingDesk({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setInitiatorType('Jury / Schiedsgericht')}
+                    onClick={() => setInitiatorType('Jury / Protest Committee')}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-left ${
-                      initiatorType === 'Jury / Schiedsgericht'
+                      initiatorType === 'Jury / Protest Committee'
                         ? 'bg-red-50 text-red-700 border-red-300 shadow-sm'
                         : 'bg-slate-50 text-slate-600 border-slate-200'
                     }`}
                   >
-                    Jury / Schiedsgericht (RRS 60.3)
+                    Jury / Protest Committee (RRS 60.3)
                   </button>
                   <button
                     type="button"
-                    onClick={() => setInitiatorType('Wettfahrtleitung (RC)')}
+                    onClick={() => setInitiatorType('Race Committee (RC)')}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-left ${
-                      initiatorType === 'Wettfahrtleitung (RC)'
+                      initiatorType === 'Race Committee (RC)'
                         ? 'bg-red-50 text-red-700 border-red-300 shadow-sm'
                         : 'bg-slate-50 text-slate-600 border-slate-200'
                     }`}
                   >
-                    Wettfahrtleitung (RRS 60.2)
+                    Race Committee (RRS 60.2)
                   </button>
                 </div>
               </div>
@@ -489,7 +489,7 @@ export default function ProtestHearingDesk({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Betroffene Wettfahrt *
+                    Race Affected *
                   </label>
                   <select
                     value={jurySelectedFlightId}
@@ -498,7 +498,7 @@ export default function ProtestHearingDesk({
                   >
                     {flights.map((f) => (
                       <option key={f.id} value={f.id}>
-                        {isLeague ? `Flight ${f.flightNumber} – Race ${f.raceNumber}` : `Wettfahrt ${f.raceNumber}`}
+                        {isLeague ? `Flight ${f.flightNumber} – Race ${f.raceNumber}` : `Race ${f.raceNumber}`}
                       </option>
                     ))}
                   </select>
@@ -506,7 +506,7 @@ export default function ProtestHearingDesk({
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Beschuldigter Segler / Boot *
+                    Protested Sailor / Boat *
                   </label>
                   <select
                     value={juryProtestedTeamId}
@@ -526,24 +526,24 @@ export default function ProtestHearingDesk({
               {/* Rule Violated & Quick pills */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Verletzte Regel *
+                  Rule Violated *
                 </label>
                 <input
                   type="text"
                   required
                   value={juryRuleViolated}
                   onChange={(e) => setJuryRuleViolated(e.target.value)}
-                  placeholder="z.B. Regel 42 (Unerlaubter Vortrieb)"
+                  placeholder="e.g. Rule 42 (Propulsion)"
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 />
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   {[
-                    'Regel 42 (Vortrieb)',
-                    'Regel 14 (Kollision)',
-                    'Regel 69 (Fehlverhalten)',
-                    'Regel 2 (Fair Sailing)',
-                    'Regel 31 (Bahnmarke)',
-                    'Segelanweisung (SI)',
+                    'Rule 42 (Propulsion)',
+                    'Rule 14 (Avoiding Contact)',
+                    'Rule 69 (Misconduct)',
+                    'Rule 2 (Fair Sailing)',
+                    'Rule 31 (Touching a Mark)',
+                    'Sailing Instructions (SI)',
                   ].map((preset) => (
                     <button
                       key={preset}
@@ -561,25 +561,25 @@ export default function ProtestHearingDesk({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Ort &amp; Zeitpunkt
+                    Location &amp; Time
                   </label>
                   <input
                     type="text"
                     value={juryIncidentTime}
                     onChange={(e) => setJuryIncidentTime(e.target.value)}
-                    placeholder="z.B. An Luv-Tonne, 14:22 Uhr"
+                    placeholder="e.g. At Windward Mark, 14:22"
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Zeugen / Schiedsrichter
+                    Witnesses / Umpires
                   </label>
                   <input
                     type="text"
                     value={juryWitnesses}
                     onChange={(e) => setJuryWitnesses(e.target.value)}
-                    placeholder="z.B. Jury-Boot 1, Schiedsrichter"
+                    placeholder="e.g. Jury Boat 1, Umpire"
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                   />
                 </div>
@@ -588,14 +588,14 @@ export default function ProtestHearingDesk({
               {/* Incident Description */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Schilderung des Vorfalls *
+                  Incident Description *
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={juryDescription}
                   onChange={(e) => setJuryDescription(e.target.value)}
-                  placeholder="Genaue Beobachtung durch das Schiedsgericht / die Wettfahrtleitung..."
+                  placeholder="Detailed observation by the Jury / Race Committee..."
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 />
               </div>
@@ -606,14 +606,14 @@ export default function ProtestHearingDesk({
                   onClick={() => setIsCreateModalOpen(false)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100"
                 >
-                  Abbrechen
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingJuryProtest}
                   className="px-5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-600/20 disabled:opacity-50"
                 >
-                  {isSubmittingJuryProtest ? 'Erstelle Protest...' : 'Protest offiziell anlegen'}
+                  {isSubmittingJuryProtest ? 'Creating Protest...' : 'Create Official Protest'}
                 </button>
               </div>
 

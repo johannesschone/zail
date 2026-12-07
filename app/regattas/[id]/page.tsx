@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Regatta, 
@@ -52,19 +52,20 @@ function formatWindTimestamp(isoString?: string): string {
     const d = new Date(isoString);
     const today = new Date();
     const isToday = d.toDateString() === today.toDateString();
-    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (isToday) return `Heute, ${time} Uhr`;
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    return `${day}.${month}. ${time} Uhr`;
+    const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    if (isToday) return `Today, ${time}`;
+    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `${dateStr}, ${time}`;
   } catch {
     return '';
   }
 }
 
-export default function RegattaDetailPage() {
+function RegattaDetailContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const id = params?.id as string;
+  const tabParam = searchParams?.get('tab');
   const { user, canManageRegatta, verifyRegattaPin } = useAuth();
 
   const [regatta, setRegatta] = useState<Regatta | null>(null);
@@ -73,7 +74,18 @@ export default function RegattaDetailPage() {
   const [results, setResults] = useState<RaceResult[]>([]);
   const [documents, setDocuments] = useState<RegattaDocument[]>([]);
   const [protests, setProtests] = useState<ProtestEntry[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'results' | 'entries' | 'documents'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'results' | 'entries' | 'documents'>(() => {
+    if (tabParam === 'results' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
+      return tabParam;
+    }
+    return 'overview';
+  });
+
+  useEffect(() => {
+    if (tabParam === 'results' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
   const [overviewClassFilter, setOverviewClassFilter] = useState<string>('all');
   const [classFilter, setClassFilter] = useState<string>('all');
   const [resultsClassFilter, setResultsClassFilter] = useState<string>('');
@@ -309,7 +321,7 @@ export default function RegattaDetailPage() {
                 <Clock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>
                   {regatta.registrationOpensAt || regatta.registrationDeadline
-                    ? `Meldung: ${regatta.registrationOpensAt ? formatDateRange(regatta.registrationOpensAt, regatta.registrationDeadline || regatta.startDate) : `bis ${new Date(regatta.registrationDeadline!).toLocaleDateString('de-DE')}`}`
+                    ? `Registration: ${regatta.registrationOpensAt ? formatDateRange(regatta.registrationOpensAt, regatta.registrationDeadline || regatta.startDate) : `until ${new Date(regatta.registrationDeadline!).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`}`
                     : 'Registration open until regatta start'}
                 </span>
               </div>
@@ -325,7 +337,7 @@ export default function RegattaDetailPage() {
               className="flex items-center space-x-2 px-4 py-3 rounded-2xl bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold text-xs border border-red-500/40 transition-all shadow-sm backdrop-blur-sm"
             >
               <Scale className="w-4 h-4" />
-              <span>Protest einreichen</span>
+              <span>File Protest</span>
             </button>
 
             {/* Print Official Results */}
@@ -342,7 +354,7 @@ export default function RegattaDetailPage() {
               className="flex items-center space-x-2 px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs border border-sky-400 transition-colors shadow-lg shadow-sky-500/20"
             >
               <UserPlus className="w-4 h-4" />
-              <span>Team melden</span>
+              <span>Register Team</span>
             </button>
 
             {/* RCO Button */}
@@ -357,11 +369,11 @@ export default function RegattaDetailPage() {
             ) : (
               <button
                 onClick={() => setIsPinModalOpen(true)}
-                title="Race Officer PIN eingeben"
+                title="Enter Race Officer PIN"
                 className="p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-amber-300 border border-white/20 text-xs font-semibold transition-colors flex items-center space-x-1.5 backdrop-blur-sm"
               >
                 <KeyRound className="w-4 h-4" />
-                <span className="hidden sm:inline">Rennleiter Login</span>
+                <span className="hidden sm:inline">Race Officer Login</span>
               </button>
             )}
           </div>
@@ -445,7 +457,7 @@ export default function RegattaDetailPage() {
             return {
               rankLabel: res.finishPosition !== null ? `${res.finishPosition}.` : res.status,
               sailOrBoat: regatta.type === 'league' ? (reg?.clubShort || 'TEAM') : (reg?.sailNumber || reg?.clubShort || '-'),
-              teamName: reg?.teamName || reg?.skipperName || 'Boot',
+              teamName: reg?.teamName || reg?.skipperName || 'Boat',
             };
           });
         };
@@ -551,7 +563,7 @@ export default function RegattaDetailPage() {
                 <div className="font-bold text-slate-500 uppercase tracking-wider">Course Settings</div>
                 <div className="flex flex-wrap items-center gap-6 text-slate-700">
                   <div>
-                    <span className="text-slate-500 mr-1.5">Kurs:</span>
+                    <span className="text-slate-500 mr-1.5">Course:</span>
                     <span className="font-bold text-slate-900">{formatCourseType(regatta.courseType)}</span>
                   </div>
                   <div>
@@ -559,11 +571,11 @@ export default function RegattaDetailPage() {
                     <span className="font-bold text-slate-900">{regatta.courseLengthNm ? `${regatta.courseLengthNm} nm` : 'n/a'}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 mr-1.5">Runden (Laps):</span>
+                    <span className="text-slate-500 mr-1.5">Laps:</span>
                     <span className="font-bold text-slate-900">{regatta.laps ?? 'n/a'}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 mr-1.5">Ziel:</span>
+                    <span className="text-slate-500 mr-1.5">Finish:</span>
                     <span className="font-bold text-slate-900">{formatGateType(regatta.gateType)}</span>
                   </div>
                 </div>
@@ -576,7 +588,7 @@ export default function RegattaDetailPage() {
             
             <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-xl space-y-3 flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Veranstaltungsort &amp; Adresse</h3>
+                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Venue &amp; Address</h3>
                 <div className="space-y-2 text-sm text-slate-700">
                   <div className="flex items-start space-x-2">
                     <MapPin className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
@@ -604,7 +616,7 @@ export default function RegattaDetailPage() {
 
             <div className="bg-white border border-slate-300 rounded-2xl p-6 shadow-xl space-y-3">
               <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider">
-                {overviewClassFilter !== 'all' ? `Kurs & Bedingungen (${overviewClassFilter})` : 'Wind & Bedingungen'}
+                {overviewClassFilter !== 'all' ? `Course & Conditions (${overviewClassFilter})` : 'Wind & Conditions'}
               </h3>
               <div className="space-y-2 text-sm text-slate-600">
                 <div className="flex justify-between">
@@ -621,7 +633,7 @@ export default function RegattaDetailPage() {
                     </span>
                     {regatta.currentRaceInfo?.windUpdatedAt && (
                       <span className="text-[11px] text-slate-400 font-normal block mt-0.5">
-                        Messung: {formatWindTimestamp(regatta.currentRaceInfo.windUpdatedAt)}
+                        Updated: {formatWindTimestamp(regatta.currentRaceInfo.windUpdatedAt)}
                       </span>
                     )}
                   </div>
@@ -629,7 +641,7 @@ export default function RegattaDetailPage() {
                 {overviewClassFilter !== 'all' && (
                   <>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Kurs-Typ:</span>
+                      <span className="text-slate-500">Course Type:</span>
                       <span className="font-semibold text-slate-900">{formatCourseType(activeCourseCfg?.courseType)}</span>
                     </div>
                     <div className="flex justify-between">
@@ -639,12 +651,12 @@ export default function RegattaDetailPage() {
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Runden (Laps):</span>
+                      <span className="text-slate-500">Laps:</span>
                       <span className="font-semibold text-slate-900">{activeCourseCfg?.laps ?? 'n/a'}</span>
                     </div>
                     {selectedOverviewClsObj && (
                       <div className="flex justify-between pt-1 border-t border-slate-100">
-                        <span className="text-slate-500">Geplante Rennen:</span>
+                        <span className="text-slate-500">Planned Races:</span>
                         <span className="font-semibold text-slate-900">{selectedOverviewClsObj.totalRacesPlanned ?? 'n/a'}</span>
                       </div>
                     )}
@@ -791,7 +803,7 @@ export default function RegattaDetailPage() {
                     <span
                       className="w-4 h-4 rounded-full shadow-sm"
                       style={{ backgroundColor: team.colorHex }}
-                      title="Teamfarbe Tracking"
+                      title="Team Color"
                     />
                   </div>
 
@@ -941,6 +953,21 @@ export default function RegattaDetailPage() {
       )}
 
     </div>
+  );
+}
+
+export default function RegattaDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center text-slate-500">
+          <div className="w-12 h-12 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p>Loading Regatta Information...</p>
+        </div>
+      }
+    >
+      <RegattaDetailContent />
+    </Suspense>
   );
 }
 

@@ -43,9 +43,9 @@ export default function DocumentDesk({
   const [showSuccessToast, setShowSuccessToast] = useState(false);
 
   const categories: { key: RegattaDocument['category']; label: string; desc: string; badge: string }[] = [
-    { key: 'NOR', label: 'Notice of Race (NOR)', desc: 'Ausschreibung der Regatta', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
-    { key: 'SI', label: 'Sailing Instructions (SI)', desc: 'Segelanweisungen & Segelregeln', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
-    { key: 'Course Info', label: 'Course & Area Chart', desc: 'Bahndiagramme, Tonnen-Koordinaten', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+    { key: 'NOR', label: 'Notice of Race (NOR)', desc: 'Official Notice of Race', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
+    { key: 'SI', label: 'Sailing Instructions (SI)', desc: 'Sailing instructions & rules', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
+    { key: 'Course Info', label: 'Course & Area Chart', desc: 'Course diagrams & mark coordinates', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
     { key: 'Jury Dec', label: 'Jury Decision & Protest', desc: 'Jury rulings, protest decisions', badge: 'bg-rose-100 text-rose-800 border-rose-200' },
     { key: 'Notice', label: 'Official RC Notice / Amendment', desc: 'Official notice / rule amendment', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
   ];
@@ -119,7 +119,7 @@ export default function DocumentDesk({
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-black text-slate-900">Official Notice Board (ONB) &amp; Dokumente</h2>
+            <h2 className="text-lg font-black text-slate-900">Official Notice Board (ONB) &amp; Documents</h2>
             <p className="text-xs text-slate-500 font-medium">
               Upload official documents (Notice of Race, Sailing Instructions, Course Diagrams) or add links. All competitors and spectators see them live on the Notice Board.
             </p>
@@ -140,7 +140,7 @@ export default function DocumentDesk({
           <div className="flex items-center space-x-2 pb-3 border-b border-slate-100">
             <Plus className="w-4 h-4 text-sky-600" />
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Neues Dokument / Bekanntmachung einstellen
+              Publish New Document / Notice
             </h3>
           </div>
 
@@ -148,7 +148,7 @@ export default function DocumentDesk({
             {/* Mode Selector: Upload File vs Paste Link */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Bereitstellungsart *
+                Delivery Method *
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -161,7 +161,7 @@ export default function DocumentDesk({
                   }`}
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Datei hochladen</span>
+                  <span>Upload File</span>
                 </button>
                 <button
                   type="button"
@@ -181,12 +181,12 @@ export default function DocumentDesk({
             {/* Document Title */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Dokument-Titel *
+                Document Title *
               </label>
               <input
                 type="text"
                 required
-                placeholder="z.B. Segelanweisung (SI) v1.2 oder Bahnkarte Revier Nord"
+                placeholder="e.g. Sailing Instructions (SI) v1.2 or North Area Course Chart"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
@@ -197,14 +197,14 @@ export default function DocumentDesk({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Dokument-Typ / Kategorie *
+                  Document Type / Category *
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsCustomCategory(!isCustomCategory)}
                   className="text-[11px] font-bold text-sky-600 hover:text-sky-700 hover:underline"
                 >
-                  {isCustomCategory ? 'Standard-Auswahl' : '+ Neue Kategorie anlegen'}
+                  {isCustomCategory ? 'Standard Categories' : '+ Create New Category'}
                 </button>
               </div>
 
@@ -213,7 +213,7 @@ export default function DocumentDesk({
                   <input
                     type="text"
                     required
-                    placeholder="z.B. Sicherheit, Crew-Liste, Parkordnung, Event..."
+                    placeholder="e.g. Safety, Crew List, Parking, Social Event..."
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value)}
                     className="w-full bg-slate-50 border border-sky-400 rounded-xl px-3 py-2 text-xs text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"
@@ -239,7 +239,7 @@ export default function DocumentDesk({
                       {c.label} ({c.desc})
                     </option>
                   ))}
-                  <option value="__NEW__">+ Neue eigene Kategorie anlegen...</option>
+                  <option value="__NEW__">+ Create custom category...</option>
                 </select>
               )}
             </div>
@@ -287,7 +287,7 @@ export default function DocumentDesk({
                 <input
                   type="url"
                   required
-                  placeholder="https://drive.google.com/... oder beliebiger Link"
+                  placeholder="https://drive.google.com/... or any URL"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500"
@@ -321,7 +321,7 @@ export default function DocumentDesk({
           {documents.length === 0 ? (
             <div className="py-12 text-center text-slate-400 space-y-2">
               <File className="w-10 h-10 mx-auto text-slate-300" />
-              <p className="text-xs font-semibold">Noch keine Dokumente eingestellt.</p>
+              <p className="text-xs font-semibold">No documents published yet.</p>
               <p className="text-[11px] text-slate-400">
                 Use the form on the left to provide NOR, SI, or course diagrams for sailors.
               </p>

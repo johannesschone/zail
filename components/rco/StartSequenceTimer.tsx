@@ -42,15 +42,15 @@ const PRESET_5MIN: SignalStep[] = [
 ];
 
 const PRESET_3MIN: SignalStep[] = [
-  { id: 'step-3-1', minutes: 3, seconds: 0, honk: true, flagName: 'Flagge 3', flagAction: 'up' },
-  { id: 'step-3-2', minutes: 2, seconds: 0, honk: true, flagName: 'Flagge 2', flagAction: 'up' },
-  { id: 'step-3-3', minutes: 1, seconds: 0, honk: true, flagName: 'Flagge 1', flagAction: 'up' },
-  { id: 'step-3-4', minutes: 0, seconds: 0, honk: true, flagName: 'Flagge 1', flagAction: 'down' },
+  { id: 'step-3-1', minutes: 3, seconds: 0, honk: true, flagName: 'Flag 3', flagAction: 'up' },
+  { id: 'step-3-2', minutes: 2, seconds: 0, honk: true, flagName: 'Flag 2', flagAction: 'up' },
+  { id: 'step-3-3', minutes: 1, seconds: 0, honk: true, flagName: 'Flag 1', flagAction: 'up' },
+  { id: 'step-3-4', minutes: 0, seconds: 0, honk: true, flagName: 'Flag 1', flagAction: 'down' },
 ];
 
 const PRESET_1MIN: SignalStep[] = [
-  { id: 'step-1-1', minutes: 1, seconds: 0, honk: true, flagName: 'Flagge 1', flagAction: 'up' },
-  { id: 'step-1-2', minutes: 0, seconds: 0, honk: true, flagName: 'Flagge 1', flagAction: 'down' },
+  { id: 'step-1-1', minutes: 1, seconds: 0, honk: true, flagName: 'Flag 1', flagAction: 'up' },
+  { id: 'step-1-2', minutes: 0, seconds: 0, honk: true, flagName: 'Flag 1', flagAction: 'down' },
 ];
 
 interface StartSequenceTimerProps {
@@ -399,7 +399,7 @@ export default function StartSequenceTimer({
         countdownSeconds: undefined,
         countdownTargetTime: undefined,
         isRunning: false,
-        description: 'Mast frei / Flaggen niedergeholt.',
+        description: 'Mast clear / flags lowered.',
       });
     }
   };
@@ -433,8 +433,8 @@ export default function StartSequenceTimer({
         countdownSeconds: undefined,
         countdownTargetTime: undefined,
         isRunning: false,
-        description: 'Start verschoben (AP gesetzt). Warten auf weiteres Signal.',
-        soundSignal: '2 Hupsignale beim Setzen',
+        description: 'Start postponed (AP hoisted). Waiting for further signal.',
+        soundSignal: '2 horn signals when hoisted',
       });
     }
   };
@@ -526,7 +526,7 @@ export default function StartSequenceTimer({
           sequencePreset: selectedPreset,
           raceStartedAt: undefined,
           description: `Start sequence running: Flag ${displayFlagName || '-'} (Start in ${formatSecondsToTime(timeLeft)})`,
-          soundSignal: timeLeft === 0 ? '1 langes Hupsignal' : '1 Hupsignal',
+          soundSignal: timeLeft === 0 ? '1 long horn signal' : '1 horn signal',
           activeClassName,
         });
       }
@@ -613,7 +613,7 @@ export default function StartSequenceTimer({
           raceStartedAt: startedIso,
           sequencePreset: undefined,
           description: 'Start signal given! All starting flags lowered. Race clock running.',
-          soundSignal: '1 langes Hupsignal',
+          soundSignal: '1 long horn signal',
           activeClassName: activeClassNameRef.current,
         });
       }
@@ -670,7 +670,7 @@ export default function StartSequenceTimer({
               )}
             </h2>
             <p className="text-xs text-slate-400 font-medium">
-              Offizielle Countdown-Sequenz mit automatischen Hupsignalen und Flaggen-Kommandos.
+              Official countdown sequence with automatic acoustic horn signals and flag commands.
             </p>
           </div>
         </div>
@@ -681,7 +681,7 @@ export default function StartSequenceTimer({
             <div className="flex items-center space-x-2">
               <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-black animate-pulse">
                 <span className="w-2 h-2 rounded-full bg-red-500" />
-                <span>Rennen ist LIVE</span>
+                <span>Race is LIVE</span>
               </span>
               {onStopLiveRace && (
                 <button
@@ -701,10 +701,10 @@ export default function StartSequenceTimer({
                   type="button"
                   onClick={onSetLiveRace}
                   className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md shadow-red-600/30 transition-all flex items-center space-x-1.5"
-                  title={hasAnyLiveRace ? "Anderes Rennen als Live setzen" : "Dieses Rennen als Live setzen"}
+                  title={hasAnyLiveRace ? "Switch live race to this race" : "Set this race as live"}
                 >
                   <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                  <span>{hasAnyLiveRace ? 'Als Live-Rennen wechseln' : 'Set as Live Race'}</span>
+                  <span>{hasAnyLiveRace ? 'Switch Live Race' : 'Set as Live Race'}</span>
                 </button>
               )}
               {hasAnyLiveRace && onStopLiveRace && (
@@ -728,7 +728,7 @@ export default function StartSequenceTimer({
                 ? 'bg-rose-500/20 border-rose-500/40 text-rose-400 hover:bg-rose-500/30'
                 : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
             }`}
-            title={isMuted ? 'Hupsignale stummschalten' : 'Hupsignale aktiv'}
+            title={isMuted ? 'Sound muted' : 'Horn signals active'}
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
@@ -739,13 +739,13 @@ export default function StartSequenceTimer({
       <div className="py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 relative z-10">
         <div className="flex items-center space-x-2 overflow-x-auto pb-1">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
-            Sequenz:
+            Sequence:
           </span>
           {[
             { key: '5min', label: '5 Min (RRS 26 Standard)' },
-            { key: '3min', label: '3 Min (Bundesliga / Match)' },
-            { key: '1min', label: '1 Min (Schnellstart)' },
-            { key: 'custom', label: 'Benutzerdefiniert (Custom)' },
+            { key: '3min', label: '3 Min (League / Match)' },
+            { key: '1min', label: '1 Min (Quick Start)' },
+            { key: 'custom', label: 'Custom Sequence' },
           ].map((preset) => (
             <button
               key={preset.key}
@@ -772,7 +772,7 @@ export default function StartSequenceTimer({
           }}
           className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center space-x-1"
         >
-          <span>{showCustomTable ? 'Signal-Tabelle ausblenden' : 'Signal-Schritte anpassen / anzeigen'}</span>
+          <span>{showCustomTable ? 'Hide Signal Steps' : 'Customize / View Signal Steps'}</span>
         </button>
       </div>
 
@@ -782,10 +782,10 @@ export default function StartSequenceTimer({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-200">
-                Signal-Schritte &amp; Flaggen-Konfiguration
+                Signal Steps &amp; Flag Configuration
               </h4>
               <p className="text-[11px] text-slate-400">
-                Passe Gesamtlaufzeit, Zeitpunkte, Hupen (Akustik) und Flaggen flexibel an.
+                Customize total sequence duration, timestamps, horn signals, and flags.
               </p>
             </div>
             <button
@@ -795,7 +795,7 @@ export default function StartSequenceTimer({
               className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center space-x-1 disabled:opacity-40 self-start sm:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Add Step</span>
+              <span>Add Step</span>
             </button>
           </div>
 
@@ -804,10 +804,10 @@ export default function StartSequenceTimer({
             <div>
               <span className="text-xs font-bold text-slate-200 flex items-center space-x-1.5">
                 <Clock className="w-3.5 h-3.5 text-amber-400" />
-                <span>Gesamtdauer der Startsequenz (Total Sequence Time)</span>
+                <span>Total Sequence Duration</span>
               </span>
               <p className="text-[11px] text-slate-400">
-                Gesamte Countdown-Laufzeit vor dem eigentlichen Startsignal (0:00).
+                Total countdown duration before the starting signal (0:00).
               </p>
             </div>
             <div className="flex items-center space-x-2">
@@ -842,7 +842,7 @@ export default function StartSequenceTimer({
                     )
                   }
                   className="w-8 bg-transparent text-center font-bold focus:outline-none"
-                  placeholder="Sek"
+                  placeholder="Sec"
                 />
                 <span className="text-slate-500 font-bold">s</span>
               </div>
@@ -857,11 +857,11 @@ export default function StartSequenceTimer({
               <thead>
                 <tr className="text-slate-400 font-bold border-b border-slate-800">
                   <th className="pb-2 w-7"></th>
-                  <th className="pb-2">Zeit (Min:Sek)</th>
-                  <th className="pb-2 text-center">Hupe (Ton)</th>
-                  <th className="pb-2">Flagge / Signal</th>
-                  <th className="pb-2">Flaggen-Aktion</th>
-                  <th className="pb-2 text-right">Aktion</th>
+                  <th className="pb-2">Time (Min:Sec)</th>
+                  <th className="pb-2 text-center">Horn (Sound)</th>
+                  <th className="pb-2">Flag / Signal</th>
+                  <th className="pb-2">Flag Action</th>
+                  <th className="pb-2 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 font-mono">
@@ -913,7 +913,7 @@ export default function StartSequenceTimer({
                         className={`inline-flex items-center justify-center text-slate-500 ${
                           isRunning || isArmed ? 'opacity-30 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing hover:text-amber-400'
                         }`}
-                        title="Per Drag & Drop verschieben"
+                        title="Drag to reorder"
                       >
                         <GripVertical className="w-4 h-4" />
                       </span>
@@ -960,7 +960,7 @@ export default function StartSequenceTimer({
                           className="rounded border-slate-700 text-amber-500 focus:ring-0 w-4 h-4"
                         />
                         <span className="text-[11px] text-slate-300 font-sans">
-                          {step.honk ? 'Hupe' : 'Keine'}
+                          {step.honk ? 'Horn' : 'None'}
                         </span>
                       </label>
                     </td>
@@ -971,7 +971,7 @@ export default function StartSequenceTimer({
                         disabled={isRunning || isArmed}
                         value={step.flagName}
                         onChange={(e) => handleUpdateStep(step.id, { flagName: e.target.value })}
-                        placeholder="z.B. P, I, Black, Orange, 3 min"
+                        placeholder="e.g. P, I, Black, Orange, 3 min"
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white font-sans"
                       />
                     </td>
@@ -985,9 +985,9 @@ export default function StartSequenceTimer({
                         }
                         className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-sans focus:outline-none"
                       >
-                        <option value="up">↑ Gehisst (UP)</option>
-                        <option value="down">↓ Gedippt / Ab (DOWN)</option>
-                        <option value="none">— Keine Bewegung</option>
+                        <option value="up">↑ Hoisted (UP)</option>
+                        <option value="down">↓ Lowered (DOWN)</option>
+                        <option value="none">— No Change</option>
                       </select>
                     </td>
 
@@ -1030,7 +1030,7 @@ export default function StartSequenceTimer({
             {isRunning
               ? 'RUNNING'
               : elapsedSeconds !== null && timeLeft === 0
-              ? 'LAUFZEIT'
+              ? 'ELAPSED'
               : timeLeft === 0
               ? 'STARTED'
               : 'READY'}
@@ -1061,16 +1061,16 @@ export default function StartSequenceTimer({
               <div className="text-xs font-bold text-white flex items-center space-x-1.5">
                 <span>Signal:</span>
                 <span className="text-amber-300 font-extrabold">
-                  {activeStep ? activeStep.flagName : nextStep ? `Warten auf ${nextStep.flagName}` : 'Bereit'}
+                  {activeStep ? activeStep.flagName : nextStep ? `Waiting for ${nextStep.flagName}` : 'Ready'}
                 </span>
                 {activeStep && (
                   <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-700 text-slate-200">
-                    {activeStep.flagAction === 'up' ? 'GEHISST' : activeStep.flagAction === 'down' ? 'GEDIPPT' : ''}
+                    {activeStep.flagAction === 'up' ? 'HOISTED' : activeStep.flagAction === 'down' ? 'LOWERED' : ''}
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-slate-400">
-                {activeStep?.honk ? 'Akustisches Signal (Hupe) erfolgt' : 'Kein Tonsignal bei diesem Schritt'}
+                {activeStep?.honk ? 'Acoustic horn signal sounded' : 'No horn signal at this step'}
               </p>
             </div>
           </div>
@@ -1093,10 +1093,10 @@ export default function StartSequenceTimer({
             <Clock className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-                Programmierter Start ist scharf geschaltet!
+                Scheduled Start Armed!
               </div>
               <div className="text-xs text-amber-200/90 font-mono">
-                Startet automatisch um <strong>{scheduledHour}:{scheduledMinute}:{scheduledSecond}</strong>{' '}
+                Starts automatically at <strong>{scheduledHour}:{scheduledMinute}:{scheduledSecond}</strong>{' '}
                 (in {secondsUntilArmedStart !== null ? formatSecondsToTime(secondsUntilArmedStart) : '...'})
               </div>
             </div>
@@ -1106,7 +1106,7 @@ export default function StartSequenceTimer({
             onClick={handleCancelArmed}
             className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600 transition-colors"
           >
-            Scharfschaltung abbrechen
+            Cancel Armed Start
           </button>
         </div>
       )}
@@ -1118,10 +1118,10 @@ export default function StartSequenceTimer({
           <div>
             <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-300">
               <Play className="w-4 h-4 text-emerald-400" />
-              <span>1. Sofortiger Start (Direct Start)</span>
+              <span>1. Direct Start</span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Startet die Countdown-Sequenz ({formatSecondsToTime(getSequenceDurationSec())}) sofort per Klick.
+              Starts the countdown sequence ({formatSecondsToTime(getSequenceDurationSec())}) immediately on click.
             </p>
           </div>
 
@@ -1134,7 +1134,7 @@ export default function StartSequenceTimer({
                 className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-xs shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center space-x-2 disabled:opacity-40"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>Sequenz JETZT starten</span>
+                <span>Start Sequence NOW</span>
               </button>
             ) : (
               <button
@@ -1143,7 +1143,7 @@ export default function StartSequenceTimer({
                 className="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/30 transition-all flex items-center justify-center space-x-2"
               >
                 <Pause className="w-4 h-4 fill-current" />
-                <span>Pausieren</span>
+                <span>Pause</span>
               </button>
             )}
 
@@ -1160,7 +1160,7 @@ export default function StartSequenceTimer({
               type="button"
               onClick={handleAPPostponement}
               className="px-3.5 py-3 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-xs border border-rose-500/50 shadow-lg shadow-rose-600/20 transition-all flex items-center space-x-1.5"
-              title="Start abbrechen: Countdown reset, 2 Hupsignale, Flagge AP am Signalmast hissen"
+              title="Postpone start: Reset countdown, 2 horn signals, hoist Flag AP"
             >
               <Flag className="w-4 h-4 fill-white" />
               <span>AP</span>
@@ -1173,7 +1173,7 @@ export default function StartSequenceTimer({
           <div>
             <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-300">
               <Calendar className="w-4 h-4 text-sky-400" />
-              <span>2. Start auf Uhrzeit programmieren (Scheduled Start)</span>
+              <span>2. Scheduled Start</span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
               Choose the exact time. The sequence will arm and start at the scheduled time.
@@ -1223,7 +1223,7 @@ export default function StartSequenceTimer({
               className="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-lg shadow-sky-600/30 transition-all flex items-center justify-center space-x-2 disabled:opacity-40"
             >
               <Clock className="w-4 h-4" />
-              <span>Uhrzeit scharfstellen</span>
+              <span>Arm Scheduled Start</span>
             </button>
           </div>
         </div>

@@ -100,7 +100,7 @@ export default function PrintableResultsModal({
           <div className="border-b-2 border-slate-300 pb-4 print:pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4 print:gap-2">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1">
-                Offizielle Resultliste • {regatta.organizerClub || 'Deutscher Segler-Verband'}
+                Official Results Sheet &bull; {regatta.organizerClub || 'Sailing Federation'}
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl sm:text-3xl print:text-xl font-black text-slate-950 tracking-tight">
@@ -113,22 +113,22 @@ export default function PrintableResultsModal({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs print:text-[10px] text-slate-600 mt-2 print:mt-1 font-medium">
-                <span>Revier: <strong>{regatta.location}</strong></span>
+                <span>Venue: <strong>{regatta.location}</strong></span>
                 <span>•</span>
-                <span>Datum: <strong>{formatDateRange(regatta.startDate, regatta.endDate)}</strong></span>
+                <span>Date: <strong>{formatDateRange(regatta.startDate, regatta.endDate)}</strong></span>
                 <span>•</span>
-                <span>Klasse: <strong>{effectiveClass}</strong></span>
+                <span>Class: <strong>{effectiveClass}</strong></span>
                 {regatta.scoringSystem && (
                   <>
                     <span>•</span>
-                    <span>System: <strong>{isYardstick ? 'DSV Yardstick' : isLeague ? 'Segel-Bundesliga' : 'Low-Point (Anhang A)'}</strong></span>
+                    <span>System: <strong>{isYardstick ? 'Yardstick Handicap' : isLeague ? 'Sailing League' : 'Low-Point (Appendix A)'}</strong></span>
                   </>
                 )}
               </div>
             </div>
 
             <div className="text-right text-[11px] print:text-[9px] text-slate-500 font-mono shrink-0">
-              <div>Ausdruck: {new Date().toLocaleDateString('de-DE')} • {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</div>
+              <div>Printed: {new Date().toLocaleDateString('en-US')} • {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
             </div>
           </div>
 
@@ -137,8 +137,8 @@ export default function PrintableResultsModal({
             <table className="w-full text-left border-collapse text-xs print:text-[10px]">
               <thead>
                 <tr className="border-b-2 border-slate-300 text-[11px] print:text-[9px] font-black text-slate-900 uppercase">
-                  <th className="py-2.5 px-2 print:py-1 print:px-1 text-center w-10">Pl.</th>
-                  {!isLeague && <th className="py-2.5 px-2 print:py-1 print:px-1">Segel-Nr.</th>}
+                  <th className="py-2.5 px-2 print:py-1 print:px-1 text-center w-10">Pos.</th>
+                  {!isLeague && <th className="py-2.5 px-2 print:py-1 print:px-1">Sail No.</th>}
                   {!isLeague && <th className="py-2.5 px-2 print:py-1 print:px-1">Helmsperson / Crew</th>}
                   <th className="py-2.5 px-2 print:py-1 print:px-1">Club</th>
                   {isYardstick && <th className="py-2.5 px-2 print:py-1 print:px-1 text-center">YS</th>}
@@ -146,7 +146,7 @@ export default function PrintableResultsModal({
                   {/* Individual Race Columns */}
                   {completedRaces.map((r) => (
                     <th key={r.id} className="py-2.5 px-2 print:py-1 print:px-1 text-center font-bold">
-                      {isLeague ? `F${r.flightNumber}R${r.raceNumber}` : `W${r.raceNumber}`}
+                      {isLeague ? `F${r.flightNumber}R${r.raceNumber}` : `R${r.raceNumber}`}
                     </th>
                   ))}
 
@@ -191,8 +191,8 @@ export default function PrintableResultsModal({
 
                       {/* Race Scores */}
                       {completedRaces.map((r) => {
-                        const raceKey = isLeague ? `F${r.flightNumber}R${r.raceNumber}` : `W${r.raceNumber}`;
-                        const score = team.scoresByRace[raceKey];
+                        const raceKey = isLeague ? `F${r.flightNumber}R${r.raceNumber}` : `R${r.raceNumber}`;
+                        const score = team.scoresByRace[raceKey] || team.scoresByRace[`W${r.raceNumber}`];
 
                         if (!score) {
                           return <td key={r.id} className="py-2 px-2 print:py-1 print:px-1 text-center text-slate-500 font-mono">-</td>;
@@ -234,10 +234,10 @@ export default function PrintableResultsModal({
           {/* Footer Notes (no signature line) */}
           <div className="pt-4 print:pt-2 border-t border-slate-300 text-xs text-slate-600">
             <div>
-              <p className="font-semibold text-slate-800 print:text-[10px]">Hinweis zur Wertung:</p>
+              <p className="font-semibold text-slate-800 print:text-[10px]">Scoring Notes:</p>
               <p className="text-[11px] print:text-[9px] text-slate-500 leading-relaxed mt-0.5">
-                Berechnung nach World Sailing RRS Anhang A (Low-Point System). 
-                Eckige Klammern [ ] kennzeichnen Streichresultate. Bei Punktgleichheit entscheidet Regel A8.
+                Scored according to World Sailing RRS Appendix A (Low-Point System). 
+                Square brackets [ ] indicate discarded race scores. Ties are broken in accordance with RRS A8.
               </p>
             </div>
           </div>

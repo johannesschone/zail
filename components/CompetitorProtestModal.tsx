@@ -182,14 +182,14 @@ export default function CompetitorProtestModal({
             {/* Competitor PIN Verification */}
             <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
               <label className="block font-bold text-slate-800 uppercase tracking-wider text-[11px]">
-                Verifizierung: Dein 4-stelliger Protest-PIN ({initiator?.sailNumber || initiator?.teamName || 'Dein Boot'}) *
+                Verification: Your 4-Digit Protest PIN ({initiator?.sailNumber || initiator?.teamName || 'Your Boat'}) *
               </label>
               <input
                 type="password"
                 inputMode="numeric"
                 maxLength={4}
                 required={Boolean(initiator?.competitorPin)}
-                placeholder="4-stelligen PIN eingeben"
+                placeholder="Enter 4-digit PIN"
                 value={competitorPin}
                 onChange={(e) => {
                   setCompetitorPin(e.target.value.replace(/\D/g, '').slice(0, 4));
@@ -201,7 +201,7 @@ export default function CompetitorProtestModal({
                 <p className="text-[11px] font-bold text-red-600">{pinError}</p>
               ) : (
                 <p className="text-[10px] text-slate-500">
-                  Diesen PIN hast du bei der Meldung festgelegt. Falls vergessen, kann ihn der RCO im Check-In einsehen.
+                  You set this PIN when registering. If forgotten, the Race Officer can look it up in Check-In.
                 </p>
               )}
             </div>

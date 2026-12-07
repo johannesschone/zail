@@ -86,11 +86,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginAsCustom = (name: string, email: string, club: string) => {
     const customUser: User = {
       id: 'user-' + Math.random().toString(36).substring(2, 9),
-      name: name || 'Wettfahrtleiter',
-      email: email || 'admin@segelclub.de',
+      name: name || 'Race Officer',
+      email: email || 'admin@sailingclub.org',
       role: 'race_officer',
-      club: club || 'Deutscher Segler-Verband',
-      clubShort: club ? club.split(' ').map(w => w[0]).join('').toUpperCase() : 'DSV',
+      club: club || 'Sailing Club',
+      clubShort: club ? club.split(' ').map(w => w[0]).join('').toUpperCase() : 'RCO',
     };
     setUser(customUser);
     if (typeof window !== 'undefined') {

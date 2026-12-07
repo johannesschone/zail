@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Regatta,
@@ -37,7 +37,8 @@ import {
   Printer,
   Sliders,
   FileText,
-  Settings
+  Settings,
+  Trash2
 } from 'lucide-react';
 import StartSequenceTimer from '@/components/rco/StartSequenceTimer';
 import CourseSettings from '@/components/rco/CourseSettings';
@@ -54,6 +55,7 @@ import RegattaSettingsModal from '@/components/rco/RegattaSettingsModal';
 
 export default function RcoRaceControlPage() {
   const params = useParams();
+  const router = useRouter();
   const id = params?.id as string;
   const { user, canManageRegatta, verifyRegattaPin } = useAuth();
 
@@ -72,6 +74,8 @@ export default function RcoRaceControlPage() {
   const [loading, setLoading] = useState(true);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingRegatta, setIsDeletingRegatta] = useState(false);
 
   // Live broadcast status inputs
   const [windKnots, setWindKnots] = useState<string>('');
@@ -279,7 +283,7 @@ export default function RcoRaceControlPage() {
         activeRaceNumber: hasRemainingLive ? remainingLive[0].raceNumber : 0,
         activeFlightNumber: undefined,
         activeFlightId: hasRemainingLive ? remainingLive[0].flightId : undefined,
-        statusNote: hasRemainingLive ? regatta.currentRaceInfo?.statusNote : 'Kein aktives Rennen',
+        statusNote: hasRemainingLive ? regatta.currentRaceInfo?.statusNote : 'No active race',
       },
     });
     await loadData();
@@ -424,10 +428,22 @@ export default function RcoRaceControlPage() {
       },
     });
     if (!silent && !newFlagpole.isStartSequence) {
-      setBroadcastToast(newFlagpole.topFlag ? `Flaggensignal ${newFlagpole.topFlag} am Mast gesetzt!` : 'Signalmast frei (Flaggen eingeholt)');
+      setBroadcastToast(newFlagpole.topFlag ? `Signal flag ${newFlagpole.topFlag} hoisted!` : 'Flagpole cleared (flags lowered)');
       setTimeout(() => setBroadcastToast(null), 3000);
     }
     await loadData();
+  };
+
+  const handleDeleteRegatta = async () => {
+    if (!regatta) return;
+    setIsDeletingRegatta(true);
+    try {
+      await regattaService.deleteRegatta(regatta.id);
+      router.push('/');
+    } catch (err) {
+      console.error('Failed to delete regatta:', err);
+      setIsDeletingRegatta(false);
+    }
   };
 
   const handleUpdateLeagueConfig = async (newK: number, newFlights: number) => {
@@ -608,11 +624,11 @@ export default function RcoRaceControlPage() {
         </div>
 
         {/* Action Links */}
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             onClick={() => setIsSettingsModalOpen(true)}
             className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold border border-slate-200 transition-colors"
-            title="Regatta-Einstellungen"
+            title="Regatta Settings"
           >
             <Settings className="w-3.5 h-3.5 text-slate-600" />
             <span className="hidden sm:inline">Settings</span>
@@ -627,12 +643,22 @@ export default function RcoRaceControlPage() {
           </button>
 
           <Link
-            href={`/regattas/${regatta.id}`}
+            href={`/regattas/${regatta.id}?tab=results`}
             className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-semibold border border-slate-300 transition-colors"
           >
             <Trophy className="w-3.5 h-3.5" />
             <span>Results</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold border border-red-200 transition-colors"
+            title="Delete Regatta"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Delete</span>
+          </button>
         </div>
 
       </div>
@@ -645,7 +671,7 @@ export default function RcoRaceControlPage() {
           <div className="flex items-center space-x-2 pb-2.5 border-b border-slate-100 overflow-x-auto">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0 mr-1 flex items-center space-x-1">
               <Flag className="w-3.5 h-3.5 text-sky-600" />
-              <span>Klasse:</span>
+              <span>Class:</span>
             </span>
             <button
               type="button"
@@ -656,7 +682,7 @@ export default function RcoRaceControlPage() {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
               }`}
             >
-              Alle Klassen ({registrations.length})
+              All Classes ({registrations.length})
             </button>
             {regattaClasses.map((cls) => {
               const count = registrations.filter((r) => r.boatClass === cls.name).length;
@@ -692,7 +718,7 @@ export default function RcoRaceControlPage() {
           </span>
           {selectedClass !== 'all' && selectedClassPlannedRaces && (
             <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 border border-sky-200 shrink-0">
-              {selectedClassPlannedRaces} geplant
+              {selectedClassPlannedRaces} planned
             </span>
           )}
           {visibleFlights.map((f) => {
@@ -799,6 +825,8 @@ export default function RcoRaceControlPage() {
           regattaName={regatta.name}
           registrations={filteredRegistrations}
           regattaType={regatta.type}
+          classes={regattaClasses}
+          defaultBoatClass={selectedClass !== 'all' ? selectedClass : (regattaClasses[0]?.name || regatta.boatClass)}
           onDataUpdated={loadData}
           onOpenPrintModal={() => setIsPrintModalOpen(true)}
         />
@@ -827,7 +855,7 @@ export default function RcoRaceControlPage() {
               rightBottomFlag: update.rightBottomFlag,
               raisedAt: new Date().toISOString(),
               description: update.description,
-              soundSignal: update.soundSignal || (update.flagId === '1' ? '1 langes Hupsignal' : '1 Hupsignal'),
+              soundSignal: update.soundSignal || (update.flagId === '1' ? '1 long horn signal' : '1 horn signal'),
               activeRaceNumber: currentFlight?.raceNumber || regatta.currentRaceInfo?.activeRaceNumber || 1,
               activeClassName: update.activeClassName || (selectedClass !== 'all' ? selectedClass : undefined),
               countdownSeconds: update.countdownSeconds,
@@ -841,7 +869,7 @@ export default function RcoRaceControlPage() {
           }}
         />
 
-        {/* Digital Flagpole (Signale am Mast) */}
+        {/* Digital Flagpole */}
         <DigitalFlagpole
           flagpole={regatta?.currentRaceInfo?.flagpolesByClass?.[activeClassKey] || regatta?.currentRaceInfo?.flagpole}
           onUpdateFlagpole={handleUpdateFlagpole}
@@ -860,7 +888,7 @@ export default function RcoRaceControlPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 flex items-center space-x-2">
-                    <span>Streichresultate (Discards)</span>
+                    <span>Discard Rules</span>
                     {selectedClass !== 'all' && (
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-200">
                         {selectedClass}
@@ -875,7 +903,7 @@ export default function RcoRaceControlPage() {
               {discardSavedToast && (
                 <span className="flex items-center space-x-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Gespeichert!</span>
+                  <span>Saved!</span>
                 </span>
               )}
             </div>
@@ -883,37 +911,37 @@ export default function RcoRaceControlPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  1. Streicher ab Wettfahrt Nr.
+                  1st Discard After Race #
                 </label>
                 <input
                   type="number"
                   min={1}
                   max={50}
-                  placeholder="z.B. 4 (leer = kein Streicher)"
+                  placeholder="e.g. 4 (empty = no discard)"
                   value={discardFirstAt}
                   onChange={(e) => setDiscardFirstAt(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono focus:outline-none focus:border-amber-500"
                 />
                 <p className="text-[10px] text-slate-500 mt-1">
-                  Klassisch RRS: 1. Streicher ab 4 gesegelten Wettfahrten
+                  Standard RRS: 1st discard from 4 sailed races
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  2. Streicher ab Wettfahrt Nr.
+                  2nd Discard After Race #
                 </label>
                 <input
                   type="number"
                   min={1}
                   max={50}
-                  placeholder="z.B. 8 (leer = nur 1 Streicher)"
+                  placeholder="e.g. 8 (empty = 1 discard only)"
                   value={discardSecondAt}
                   onChange={(e) => setDiscardSecondAt(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono focus:outline-none focus:border-amber-500"
                 />
                 <p className="text-[10px] text-slate-500 mt-1">
-                  Klassisch RRS: 2. Streicher ab 8 gesegelten Wettfahrten
+                  Standard RRS: 2nd discard from 8 sailed races
                 </p>
               </div>
             </div>
@@ -926,7 +954,7 @@ export default function RcoRaceControlPage() {
                 className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
               >
                 <Sliders className="w-4 h-4" />
-                <span>{discardSaving ? 'Speichern...' : 'Streicher-Regeln aktualisieren'}</span>
+                <span>{discardSaving ? 'Saving...' : 'Update Discard Rules'}</span>
               </button>
             </div>
           </div>
@@ -1059,7 +1087,49 @@ export default function RcoRaceControlPage() {
           onClose={() => setIsSettingsModalOpen(false)}
           regatta={regatta}
           onUpdate={loadData}
+          onDelete={handleDeleteRegatta}
         />
+      )}
+
+      {/* Delete Regatta Confirmation Modal */}
+      {isDeleteModalOpen && regatta && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white border border-slate-300 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900 space-y-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black text-slate-900">Delete Regatta?</h3>
+                <p className="text-xs text-slate-500">This action cannot be undone.</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed bg-red-50/70 border border-red-200 rounded-xl p-3">
+              Are you sure you want to permanently delete <strong>{regatta.name}</strong> along with all registrations, races, results, notices, and protests?
+            </p>
+
+            <div className="flex items-center justify-end space-x-3 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingRegatta}
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingRegatta}
+                onClick={handleDeleteRegatta}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-md flex items-center space-x-1.5 disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeletingRegatta ? 'Deleting...' : 'Delete Regatta'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Non-blocking Broadcast Toast Banner */}

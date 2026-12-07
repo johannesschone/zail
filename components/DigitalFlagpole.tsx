@@ -34,11 +34,11 @@ export interface FlagDefinition {
 export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   AP: {
     id: 'AP',
-    name: 'Wimpel AP (Antwortwimpel)',
+    name: 'Pennant AP (Answering Pennant)',
     type: 'pennant',
     category: 'postponement',
-    meaning: 'Start verschoben (Postponement). Nicht gestartete Wettfahrten sind verschoben.',
-    soundSignal: '2 Hupsignale beim Setzen / 1 Hupsignal beim Niederholen (1 Min vor Startsignal)',
+    meaning: 'Postponement. Races not started are postponed.',
+    soundSignal: '2 horn signals when hoisted / 1 horn signal when lowered (1 min before warning)',
     renderSvg: (className = 'w-16 h-9') => (
       <svg viewBox="0 0 100 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -59,11 +59,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   D: {
     id: 'D',
-    name: 'Flagge D (Delta)',
+    name: 'Flag D (Delta)',
     type: 'flag',
     category: 'start',
     meaning: 'Harbor departure granted! Boats may leave the harbor / beach and proceed to the race area.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    soundSignal: '1 horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#facc15" stroke="#64748b" strokeWidth="1" />
@@ -73,11 +73,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   A: {
     id: 'A',
-    name: 'Flagge A (Alpha)',
+    name: 'Flag A (Alpha)',
     type: 'flag',
     category: 'postponement',
-    meaning: 'Heute keine weiteren Wettfahrten (No more racing today).',
-    soundSignal: 'Kein separates Schallsignal (meist unter AP oder N)',
+    meaning: 'No more racing today.',
+    soundSignal: 'No separate sound signal (usually flown below AP or N)',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <polygon points="0,0 70,0 50,25 70,50 0,50" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
@@ -87,11 +87,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   H: {
     id: 'H',
-    name: 'Flagge H (Hotel)',
+    name: 'Flag H (Hotel)',
     type: 'flag',
     category: 'postponement',
-    meaning: 'Weitere Signale werden an Land gegeben (Further signals ashore).',
-    soundSignal: 'Zusammen mit Hauptflagge',
+    meaning: 'Further signals will be made ashore.',
+    soundSignal: 'Hoisted together with main signal flag',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="35" height="50" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
@@ -101,11 +101,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   N: {
     id: 'N',
-    name: 'Flagge N (November)',
+    name: 'Flag N (November)',
     type: 'flag',
     category: 'abandonment',
     meaning: 'Race abandoned. All boats return to the starting area.',
-    soundSignal: '3 Hupsignale beim Setzen / 1 Hupsignal beim Niederholen',
+    soundSignal: '3 horn signals when hoisted / 1 horn signal when lowered',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -122,11 +122,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   Y: {
     id: 'Y',
-    name: 'Flagge Y (Yankee)',
+    name: 'Flag Y (Yankee)',
     type: 'flag',
     category: 'safety',
     meaning: 'Personal flotation devices (lifejackets) required (RRS 40)! All competitors must wear PFDs.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    soundSignal: '1 horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -146,11 +146,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   L: {
     id: 'L',
-    name: 'Flagge L (Lima)',
+    name: 'Flag L (Lima)',
     type: 'flag',
     category: 'info',
-    meaning: 'Kommt in Rufweite oder beachtet die Bekanntmachung am Digitalen Schwarzen Brett.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    meaning: 'Come within hail or check the Official Notice Board.',
+    soundSignal: '1 horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="35" height="25" fill="#facc15" />
@@ -163,11 +163,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   P: {
     id: 'P',
-    name: 'Flagge P (Papa / Blue Peter)',
+    name: 'Flag P (Papa / Blue Peter)',
     type: 'flag',
     category: 'start',
-    meaning: 'Vorbereitungssignal (Preparatory Signal - 4 Min vor dem Start).',
-    soundSignal: '1 Hupsignal beim Setzen / 1 langes Hupsignal beim Niederholen (1 Min vor Start)',
+    meaning: 'Preparatory Signal (4 minutes before start).',
+    soundSignal: '1 horn signal when hoisted / 1 long horn signal when lowered (1 min before start)',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#1d4ed8" stroke="#64748b" strokeWidth="1" />
@@ -177,11 +177,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   I: {
     id: 'I',
-    name: 'Flagge I (India / Rund-um-die-Enden)',
+    name: 'Flag I (India / Round-an-End)',
     type: 'flag',
     category: 'start',
     meaning: 'RRS 30.1: Boat on course side must sail around the ends of the starting line to start.',
-    soundSignal: '1 Hupsignal',
+    soundSignal: '1 horn signal',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#facc15" stroke="#64748b" strokeWidth="1" />
@@ -191,11 +191,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   U: {
     id: 'U',
-    name: 'Flagge U (Uniform Flagge)',
+    name: 'Flag U (Uniform Flag)',
     type: 'flag',
     category: 'start',
-    meaning: 'RRS 30.3: Disqualifikation (UFD), wenn Boot in der letzten Minute vor dem Start im Dreieck ist.',
-    soundSignal: '1 Hupsignal',
+    meaning: 'RRS 30.3: Disqualification (UFD) if boat is in the triangle in the last minute before start.',
+    soundSignal: '1 horn signal',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="35" height="25" fill="#dc2626" />
@@ -208,11 +208,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   BLACK: {
     id: 'BLACK',
-    name: 'Schwarze Flagge (Black Flag Rule)',
+    name: 'Black Flag (Black Flag Rule)',
     type: 'flag',
     category: 'start',
     meaning: 'RRS 30.4: Immediate disqualification (BFD) without a hearing for starting in the last minute.',
-    soundSignal: '1 Hupsignal',
+    soundSignal: '1 horn signal',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#0f172a" stroke="#64748b" strokeWidth="1" />
@@ -221,10 +221,10 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   PENNANT_1: {
     id: '1',
-    name: 'Ziffernwimpel 1',
+    name: 'Numeral Pennant 1',
     type: 'pennant',
     category: 'postponement',
-    meaning: 'Verschiebung um 1 Stunde.',
+    meaning: 'Postponed by 1 hour.',
     renderSvg: (className = 'w-16 h-9') => (
       <svg viewBox="0 0 100 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -242,10 +242,10 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   PENNANT_2: {
     id: '2',
-    name: 'Ziffernwimpel 2',
+    name: 'Numeral Pennant 2',
     type: 'pennant',
     category: 'postponement',
-    meaning: 'Verschiebung um 2 Stunden.',
+    meaning: 'Postponed by 2 hours.',
     renderSvg: (className = 'w-16 h-9') => (
       <svg viewBox="0 0 100 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -263,11 +263,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   '3': {
     id: '3',
-    name: 'Startflagge 3 (3 Minuten)',
+    name: 'Start Flag 3 (3 Minutes)',
     type: 'flag',
     category: 'start',
-    meaning: 'Startsequenz: 3 Minuten bis zum Start (Flagge 3 gesetzt).',
-    soundSignal: '1 Hupsignal beim Setzen',
+    meaning: 'Start Sequence: 3 minutes to start (Flag 3 hoisted).',
+    soundSignal: '1 horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#0f172a" stroke="#64748b" strokeWidth="1.5" rx="2" />
@@ -277,11 +277,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   '2': {
     id: '2',
-    name: 'Startflagge 2 (2 Minuten)',
+    name: 'Start Flag 2 (2 Minutes)',
     type: 'flag',
     category: 'start',
-    meaning: 'Startsequenz: 2 Minuten bis zum Start (Flagge 2 gesetzt).',
-    soundSignal: '1 Hupsignal beim Setzen',
+    meaning: 'Start Sequence: 2 minutes to start (Flag 2 hoisted).',
+    soundSignal: '1 horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#0f172a" stroke="#64748b" strokeWidth="1.5" rx="2" />
@@ -291,11 +291,11 @@ export const SIGNAL_FLAGS: Record<string, FlagDefinition> = {
   },
   '1': {
     id: '1',
-    name: 'Startflagge 1 (1 Minute)',
+    name: 'Start Flag 1 (1 Minute)',
     type: 'flag',
     category: 'start',
-    meaning: 'Startsequenz: 1 Minute bis zum Start (Flagge 1 gesetzt).',
-    soundSignal: '1 langes Hupsignal beim Setzen',
+    meaning: 'Start Sequence: 1 minute to start (Flag 1 hoisted).',
+    soundSignal: '1 long horn signal when hoisted',
     renderSvg: (className = 'w-14 h-10') => (
       <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="70" height="50" fill="#0f172a" stroke="#64748b" strokeWidth="1.5" rx="2" />
@@ -315,7 +315,7 @@ export function resolveFlagDef(flagId?: string): FlagDefinition | undefined {
       type: 'flag',
       category: 'info',
       meaning: customText,
-      soundSignal: '1 Hupsignal beim Setzen',
+      soundSignal: '1 horn signal when hoisted',
       renderSvg: (className = 'w-14 h-10') => (
         <svg viewBox="0 0 70 50" className={className} xmlns="http://www.w3.org/2000/svg">
           <rect x="0" y="0" width="70" height="50" fill="#334155" stroke="#94a3b8" strokeWidth="1.5" rx="3" />
@@ -339,60 +339,60 @@ export function resolveFlagDef(flagId?: string): FlagDefinition | undefined {
 
 export const PRESET_COMBINATIONS = [
   {
-    label: '🚩 AP (Start verschoben)',
+    label: '🚩 AP (Start postponed)',
     topFlag: 'AP',
     bottomFlag: undefined,
-    description: 'Start verschoben (AP gesetzt). 1 Hupsignal beim Niederholen (1 Min vor Startsignal).',
-    soundSignal: '2 Hupsignale beim Setzen',
+    description: 'Start postponed (AP hoisted). 1 horn signal when lowered (1 min before warning).',
+    soundSignal: '2 horn signals when hoisted',
   },
   {
     label: '🚩 AP over 1 (1 hr postponement)',
     topFlag: 'AP',
     bottomFlag: '1',
-    description: 'Start um 1 Stunde ab geplanter Startzeit verschoben.',
-    soundSignal: '2 Hupsignale beim Setzen',
+    description: 'Start postponed by 1 hour from scheduled warning time.',
+    soundSignal: '2 horn signals when hoisted',
   },
   {
     label: '🚩 AP over H (Wait ashore)',
     topFlag: 'AP',
     bottomFlag: 'H',
-    description: 'Start verschoben. Weitere Signale werden an Land gegeben.',
-    soundSignal: '2 Hupsignale beim Setzen',
+    description: 'Start postponed. Further signals will be made ashore.',
+    soundSignal: '2 horn signals when hoisted',
   },
   {
     label: '🚩 AP over A (No more races today)',
     topFlag: 'AP',
     bottomFlag: 'A',
     description: 'No more racing today. Regatta concluded for the day.',
-    soundSignal: '2 Hupsignale beim Setzen',
+    soundSignal: '2 horn signals when hoisted',
   },
   {
-    label: '🚩 Flagge D (Auslaufen erteilt)',
+    label: '🚩 Flag D (Harbor departure)',
     topFlag: 'D',
     bottomFlag: undefined,
     description: 'Harbor departure granted! Boats may leave the harbor.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    soundSignal: '1 horn signal when hoisted',
   },
   {
-    label: '🚩 Flagge Y (Schwimmwestenpflicht)',
+    label: '🚩 Flag Y (PFDs required)',
     topFlag: 'Y',
     bottomFlag: undefined,
     description: 'Lifejackets mandatory (RRS 40)! All competitors must wear PFDs.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    soundSignal: '1 horn signal when hoisted',
   },
   {
     label: '🚩 N over A (Abandoned for today)',
     topFlag: 'N',
     bottomFlag: 'A',
-    description: 'Alle Wettfahrten abgebrochen. Heute keine weiteren Rennen.',
-    soundSignal: '3 Hupsignale beim Setzen',
+    description: 'All races abandoned. No more racing today.',
+    soundSignal: '3 horn signals when hoisted',
   },
   {
-    label: '🚩 Flagge L (Aushang beachten)',
+    label: '🚩 Flag L (Notice Board)',
     topFlag: 'L',
     bottomFlag: undefined,
     description: 'Check the Official Notice Board or race committee updates.',
-    soundSignal: '1 Hupsignal beim Setzen',
+    soundSignal: '1 horn signal when hoisted',
   },
 ];
 
@@ -532,11 +532,11 @@ export default function DigitalFlagpole({
 
   const getDefaultNotice = () => {
     if (flagpole?.participantNotice) return flagpole.participantNotice;
-    if (flagpole?.topFlag === 'D') return 'Die Auslaufbereitschaft ist erteilt. Bitte begeben Sie sich rechtzeitig zum Startgebiet.';
+    if (flagpole?.topFlag === 'D') return 'Harbor departure granted. Please proceed to the starting area in good time.';
     if (flagpole?.topFlag === 'AP' && flagpole?.bottomFlag === 'A') return 'No more races today. You may pack up.';
-    if (flagpole?.topFlag === 'AP') return 'Der Start ist verschoben. Achten Sie auf das Niederholen von AP (1 Hupsignal, 1 Minute vor dem Startsignal).';
+    if (flagpole?.topFlag === 'AP') return 'Start postponed. Watch for AP being lowered (1 horn signal, 1 minute before the warning signal).';
     if (flagpole?.topFlag === 'Y') return 'Wearing personal flotation devices (lifejackets) is now mandatory for all crew.';
-    return 'Bitte die Anweisungen der Wettfahrtleitung beachten.';
+    return 'Please follow all Race Committee instructions.';
   };
 
   const handleSaveDescription = async () => {
@@ -602,8 +602,8 @@ export default function DigitalFlagpole({
         rightTopFlag: undefined,
         rightBottomFlag: undefined,
         raisedAt: new Date().toISOString(),
-        description: 'Mast frei / Flaggen niedergeholt.',
-        soundSignal: '1 Hupsignal beim Einholen von AP',
+        description: 'Mast clear / flags lowered.',
+        soundSignal: '1 horn signal when lowering AP',
       });
       setIsSelectorOpen(false);
     } catch (err) {
@@ -630,8 +630,8 @@ export default function DigitalFlagpole({
         rightTopFlag: newRightTop,
         rightBottomFlag: newRightBottom,
         raisedAt: new Date().toISOString(),
-        description: def?.meaning || 'Signalflagge gesetzt',
-        soundSignal: def?.soundSignal || '1 Hupsignal',
+        description: def?.meaning || 'Signal flag hoisted',
+        soundSignal: def?.soundSignal || '1 horn signal',
       });
       setIsSelectorOpen(false);
       setCustomFlagText('');
@@ -646,18 +646,18 @@ export default function DigitalFlagpole({
     if (!isoString) return null;
     try {
       const date = new Date(isoString);
-      const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
       const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60000);
       
       let relativeStr = '';
-      if (diffMinutes < 1) relativeStr = 'gerade eben';
-      else if (diffMinutes < 60) relativeStr = `vor ${diffMinutes} Min`;
+      if (diffMinutes < 1) relativeStr = 'just now';
+      else if (diffMinutes < 60) relativeStr = `${diffMinutes}m ago`;
       else {
         const hours = Math.floor(diffMinutes / 60);
-        relativeStr = `vor ${hours} Std`;
+        relativeStr = `${hours}h ago`;
       }
 
-      return `${timeStr} Uhr (${relativeStr})`;
+      return `${timeStr} (${relativeStr})`;
     } catch {
       return null;
     }
@@ -674,7 +674,7 @@ export default function DigitalFlagpole({
           </div>
           <div>
             <h3 className="font-extrabold text-base text-slate-900 flex flex-wrap items-center gap-2">
-              <span>Digitaler Signalmast (Flagpole)</span>
+              <span>Digital Flagpole</span>
               {flagpole?.activeClassName && (
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-100 text-sky-800 border border-sky-200">
                   {flagpole.activeClassName}
@@ -683,12 +683,12 @@ export default function DigitalFlagpole({
               {hasFlags && (
                 <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 border border-amber-500/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                  <span>SIGNALE GESETZT</span>
+                  <span>SIGNALS HOISTED</span>
                 </span>
               )}
             </h3>
             <p className="text-xs text-slate-500">
-              Offizielle World Sailing Signalflaggen &amp; Akustische Hupsignale
+              Official World Sailing Signal Flags &amp; Acoustic Horn Signals
             </p>
           </div>
         </div>
@@ -701,10 +701,10 @@ export default function DigitalFlagpole({
                 onClick={handleClearMast}
                 disabled={isSaving}
                 className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 transition-colors flex items-center space-x-1.5"
-                title="Flaggen niederholen / Mast frei"
+                title="Lower flags / clear mast"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Mast frei</span>
+                <span>Clear Mast</span>
               </button>
             )}
 
@@ -727,7 +727,7 @@ export default function DigitalFlagpole({
             <span className="w-3 h-3 rounded-full bg-white animate-ping" />
             <div>
               <div className="text-[10px] font-black uppercase tracking-wider text-red-100 flex items-center space-x-1.5 flex-wrap gap-y-1">
-                <span>World Sailing Startsequenz Aktiv</span>
+                <span>World Sailing Start Sequence Active</span>
                 {flagpole?.activeClassName && (
                   <span className="bg-white/20 border border-white/30 px-2 py-0.5 rounded-full font-bold">
                     {flagpole.activeClassName}
@@ -735,14 +735,14 @@ export default function DigitalFlagpole({
                 )}
                 {flagpole?.activeRaceNumber && (
                   <span className="bg-black/30 border border-white/30 px-2 py-0.5 rounded-full font-bold">
-                    Rennen {flagpole.activeRaceNumber}
+                    Race {flagpole.activeRaceNumber}
                   </span>
                 )}
               </div>
               <div className="text-sm font-extrabold text-white">
                 {secondsRemaining !== null && secondsRemaining > 0 
-                  ? `Start in ${Math.floor(secondsRemaining / 60)}:${String(secondsRemaining % 60).padStart(2, '0')} Min` 
-                  : 'START FREIGEGEBEN (00:00)'}
+                  ? `Start in ${Math.floor(secondsRemaining / 60)}:${String(secondsRemaining % 60).padStart(2, '0')} min` 
+                  : 'START SIGNAL GIVEN (00:00)'}
               </div>
             </div>
           </div>
@@ -767,12 +767,12 @@ export default function DigitalFlagpole({
                 )}
                 {flagpole?.activeRaceNumber && (
                   <span className="bg-black/25 border border-white/30 px-2 py-0.5 rounded-full font-bold">
-                    Rennen {flagpole.activeRaceNumber}
+                    Race {flagpole.activeRaceNumber}
                   </span>
                 )}
               </div>
               <div className="text-sm font-extrabold text-white">
-                Alle Startflaggen unten • Laufzeit aktiv
+                All starting flags lowered &bull; Race timer running
               </div>
             </div>
           </div>
@@ -787,7 +787,7 @@ export default function DigitalFlagpole({
         <div className="mt-4 p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-black uppercase tracking-wider text-sky-900 flex items-center space-x-1.5">
-              <span>Neueste Ergebnisse</span>
+              <span>Latest Results</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 normal-case">
                 provisional
               </span>
@@ -798,7 +798,7 @@ export default function DigitalFlagpole({
                 onClick={onViewAllResults}
                 className="text-xs font-bold text-sky-700 hover:text-sky-900 hover:underline flex items-center space-x-1"
               >
-                <span>Siehe alle Ergebnisse &rarr;</span>
+                <span>View all results &rarr;</span>
               </button>
             )}
           </div>
@@ -856,7 +856,7 @@ export default function DigitalFlagpole({
                   }
                 }}
                 className={`transition-all ${mode === 'interactive' ? 'cursor-pointer hover:scale-105' : ''}`}
-                title={topDef ? `${topDef.name}: ${topDef.meaning}` : 'Links Oben (Klicken zum Setzen)'}
+                title={topDef ? `${topDef.name}: ${topDef.meaning}` : 'Top Left (Click to set)'}
               >
                 {topDef ? (
                   <div className="drop-shadow-md">
@@ -864,7 +864,7 @@ export default function DigitalFlagpole({
                   </div>
                 ) : (
                   <div className="w-16 h-10 rounded-lg border-2 border-dashed border-slate-300 bg-white/70 flex items-center justify-center text-[10px] text-slate-500 font-bold hover:border-sky-400 hover:text-sky-600">
-                    {mode === 'interactive' ? '+ L1' : 'Frei'}
+                    {mode === 'interactive' ? '+ L1' : 'Empty'}
                   </div>
                 )}
               </div>
@@ -878,7 +878,7 @@ export default function DigitalFlagpole({
                   }
                 }}
                 className={`transition-all ${mode === 'interactive' ? 'cursor-pointer hover:scale-105' : ''}`}
-                title={bottomDef ? `${bottomDef.name}: ${bottomDef.meaning}` : 'Links Unten (z.B. Ziffer 1 oder A)'}
+                title={bottomDef ? `${bottomDef.name}: ${bottomDef.meaning}` : 'Bottom Left (e.g. Numeral 1 or A)'}
               >
                 {bottomDef ? (
                   <div className="drop-shadow-md">
@@ -886,7 +886,7 @@ export default function DigitalFlagpole({
                   </div>
                 ) : (
                   <div className="w-16 h-10 rounded-lg border-2 border-dashed border-slate-300 bg-white/70 flex items-center justify-center text-[10px] text-slate-500 font-bold hover:border-sky-400 hover:text-sky-600">
-                    {mode === 'interactive' ? '+ L2' : 'Frei'}
+                    {mode === 'interactive' ? '+ L2' : 'Empty'}
                   </div>
                 )}
               </div>
@@ -903,7 +903,7 @@ export default function DigitalFlagpole({
                   }
                 }}
                 className={`transition-all ${mode === 'interactive' ? 'cursor-pointer hover:scale-105' : ''}`}
-                title={rightTopDef ? `${rightTopDef.name}: ${rightTopDef.meaning}` : 'Rechts Oben (Klicken zum Setzen)'}
+                title={rightTopDef ? `${rightTopDef.name}: ${rightTopDef.meaning}` : 'Top Right (Click to set)'}
               >
                 {rightTopDef ? (
                   <div className="drop-shadow-md">
@@ -911,7 +911,7 @@ export default function DigitalFlagpole({
                   </div>
                 ) : (
                   <div className="w-16 h-10 rounded-lg border-2 border-dashed border-slate-300 bg-white/70 flex items-center justify-center text-[10px] text-slate-500 font-bold hover:border-sky-400 hover:text-sky-600">
-                    {mode === 'interactive' ? '+ R1' : 'Frei'}
+                    {mode === 'interactive' ? '+ R1' : 'Empty'}
                   </div>
                 )}
               </div>
@@ -925,7 +925,7 @@ export default function DigitalFlagpole({
                   }
                 }}
                 className={`transition-all ${mode === 'interactive' ? 'cursor-pointer hover:scale-105' : ''}`}
-                title={rightBottomDef ? `${rightBottomDef.name}: ${rightBottomDef.meaning}` : 'Rechts Unten (Klicken zum Setzen)'}
+                title={rightBottomDef ? `${rightBottomDef.name}: ${rightBottomDef.meaning}` : 'Bottom Right (Click to set)'}
               >
                 {rightBottomDef ? (
                   <div className="drop-shadow-md">
@@ -933,7 +933,7 @@ export default function DigitalFlagpole({
                   </div>
                 ) : (
                   <div className="w-16 h-10 rounded-lg border-2 border-dashed border-slate-300 bg-white/70 flex items-center justify-center text-[10px] text-slate-500 font-bold hover:border-sky-400 hover:text-sky-600">
-                    {mode === 'interactive' ? '+ R2' : 'Frei'}
+                    {mode === 'interactive' ? '+ R2' : 'Empty'}
                   </div>
                 )}
               </div>
@@ -951,7 +951,7 @@ export default function DigitalFlagpole({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase tracking-wider text-amber-700 flex items-center space-x-1.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
-                    <span>Aktives Flaggensignal</span>
+                    <span>Active Flag Signal</span>
                   </span>
                   {flagpole?.raisedAt && (
                     <span className="text-[11px] font-mono text-slate-500 flex items-center space-x-1">
@@ -975,7 +975,7 @@ export default function DigitalFlagpole({
                       onChange={(e) => setDescriptionInput(e.target.value)}
                       rows={2}
                       className="w-full bg-white border border-amber-400 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500 font-sans"
-                      placeholder="Individueller Text / Anweisung an die Teilnehmer eingeben..."
+                      placeholder="Enter custom description / instruction for competitors..."
                     />
                     <div className="flex items-center space-x-2">
                       <button
@@ -995,7 +995,7 @@ export default function DigitalFlagpole({
                         }}
                         className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-white"
                       >
-                        Abbrechen
+                        Cancel
                       </button>
                     </div>
                   </div>
@@ -1020,7 +1020,7 @@ export default function DigitalFlagpole({
                 {flagpole?.soundSignal && (
                   <div className="flex items-center space-x-2 pt-1 text-xs text-amber-800 font-bold border-t border-amber-500/20">
                     <Volume2 className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Hupsignal: {flagpole.soundSignal}</span>
+                    <span>Sound Signal: {flagpole.soundSignal}</span>
                   </div>
                 )}
               </div>
@@ -1038,7 +1038,7 @@ export default function DigitalFlagpole({
                         className="text-[11px] font-bold text-sky-700 hover:text-sky-900 hover:underline flex items-center space-x-1"
                       >
                         <Edit3 className="w-3 h-3" />
-                        <span>Hinweis bearbeiten</span>
+                        <span>Edit Notice</span>
                       </button>
                     )}
                   </div>
@@ -1060,7 +1060,7 @@ export default function DigitalFlagpole({
                           className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center space-x-1 shadow-sm"
                         >
                           <Save className="w-3.5 h-3.5" />
-                          <span>Hinweis speichern</span>
+                          <span>Save Notice</span>
                         </button>
                         <button
                           type="button"
@@ -1070,7 +1070,7 @@ export default function DigitalFlagpole({
                           }}
                           className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-white"
                         >
-                          Abbrechen
+                          Cancel
                         </button>
                       </div>
                     </div>
@@ -1085,7 +1085,7 @@ export default function DigitalFlagpole({
           ) : (
             <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-              <h4 className="font-extrabold text-sm text-emerald-950">Signalmast ist frei (Keine Flaggen gesetzt)</h4>
+              <h4 className="font-extrabold text-sm text-emerald-950">Flagpole Clear (No Flags Hoisted)</h4>
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                 There are currently no postponements or special signals. The regular schedule per the Notice of Race applies.
               </p>
@@ -1103,7 +1103,7 @@ export default function DigitalFlagpole({
           </span>
           <div className="flex flex-wrap items-center gap-4 text-slate-700">
             <div>
-              <span className="text-slate-500 mr-1">Kurs:</span>
+              <span className="text-slate-500 mr-1">Course:</span>
               <span className="font-bold text-slate-900">
                 {courseSettings.courseType === 'windward_leeward'
                   ? 'Windward-Leeward'
@@ -1123,11 +1123,11 @@ export default function DigitalFlagpole({
               </span>
             </div>
             <div>
-              <span className="text-slate-500 mr-1">Runden:</span>
+              <span className="text-slate-500 mr-1">Laps:</span>
               <span className="font-bold text-slate-900">{courseSettings.laps ?? 'n/a'}</span>
             </div>
             <div>
-              <span className="text-slate-500 mr-1">Ziel:</span>
+              <span className="text-slate-500 mr-1">Finish:</span>
               <span className="font-bold text-slate-900">
                 {courseSettings.gateType
                   ? courseSettings.gateType === 'gate'
@@ -1156,7 +1156,7 @@ export default function DigitalFlagpole({
                 <Flag className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Signalflagge am Mast setzen</h3>
+                <h3 className="text-base font-bold text-slate-900">Hoist Signal Flag</h3>
                 <p className="text-xs text-slate-500">
                   Select an official signal combination or individual flag
                 </p>
@@ -1171,10 +1171,10 @@ export default function DigitalFlagpole({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase tracking-wider text-slate-200 flex items-center space-x-1.5">
                     <Flag className="w-4 h-4 text-sky-400" />
-                    <span>Eigene Flagge erstellen (Dunkelgrau mit Text)</span>
+                    <span>Create Custom Flag (Dark Gray with Text)</span>
                   </span>
                   <span className="text-[10px] text-slate-400 font-semibold">
-                    Position: {pickingSlot === 'top' ? 'Links Oben' : pickingSlot === 'bottom' ? 'Links Unten' : pickingSlot === 'rightTop' ? 'Rechts Oben' : 'Rechts Unten'}
+                    Position: {pickingSlot === 'top' ? 'Top Left' : pickingSlot === 'bottom' ? 'Bottom Left' : pickingSlot === 'rightTop' ? 'Top Right' : 'Bottom Right'}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1187,7 +1187,7 @@ export default function DigitalFlagpole({
                       maxLength={12}
                       value={customFlagText}
                       onChange={(e) => setCustomFlagText(e.target.value.toUpperCase())}
-                      placeholder="z.B. J/70, RESTART, OCS, S..."
+                      placeholder="e.g. J/70, RESTART, OCS, S..."
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white uppercase font-bold focus:outline-none focus:border-sky-400"
                     />
                     <p className="text-[10px] text-slate-400">Displays as a dark gray signal flag with white text</p>
@@ -1198,7 +1198,7 @@ export default function DigitalFlagpole({
                     onClick={() => handleSelectIndividualFlag(`CUSTOM:${customFlagText.trim()}`)}
                     className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-black text-xs shrink-0 transition-all shadow-md"
                   >
-                    Hissen
+                    Hoist
                   </button>
                 </div>
               </div>
@@ -1269,7 +1269,7 @@ export default function DigitalFlagpole({
                   onClick={handleClearMast}
                   className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
                 >
-                  Mast frei (Flaggen einholen)
+                  Clear Mast (Lower Flags)
                 </button>
 
                 <button

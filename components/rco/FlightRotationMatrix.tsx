@@ -123,8 +123,8 @@ export default function FlightRotationMatrix({
       boatsCountInput || 6
     );
 
-    // Swapped rows and columns: Columns are now Boats (Boot 1..K), Rows are Races!
-    const headers = ['Wettfahrt', 'Flight', ...Array.from({ length: maxBoat }, (_, i) => `Boot ${i + 1}`)];
+    // Swapped rows and columns: Columns are now Boats (Boat 1..K), Rows are Races!
+    const headers = ['Race', 'Flight', ...Array.from({ length: maxBoat }, (_, i) => `Boat ${i + 1}`)];
 
     const rows: (string | number)[][] = [];
 
