@@ -24,10 +24,11 @@ interface FlightRotationMatrixProps {
   boatsPerRace?: number;
   totalFlightsPlanned?: number;
   currentFlightId: string | null;
-  onSelectFlight: (flightId: string) => void;
+  onSelectFlight?: (flightId: string) => void;
   onUpdateBoatsPerRace?: (newBoatsPerRace: number) => Promise<void>;
   onUpdateLeagueConfig?: (newBoatsPerRace: number, newTotalFlights: number) => Promise<void>;
   onMatrixRegenerated?: () => void;
+  readOnly?: boolean;
 }
 
 export default function FlightRotationMatrix({
@@ -41,14 +42,21 @@ export default function FlightRotationMatrix({
   onUpdateBoatsPerRace,
   onUpdateLeagueConfig,
   onMatrixRegenerated,
+  readOnly = false,
 }: FlightRotationMatrixProps) {
   const maxFlight = Math.max(...flights.map((f) => f.flightNumber), 1);
-  const [selectedFlightNum, setSelectedFlightNum] = useState<number>(1);
+  // 0 means "All Flights" (full matrix online view)
+  const [selectedFlightNum, setSelectedFlightNum] = useState<number>(readOnly ? 0 : 1);
   const [boatsCountInput, setBoatsCountInput] = useState<number>(boatsPerRace || 6);
   const [flightsCountInput, setFlightsCountInput] = useState<number>(totalFlightsPlanned || 16);
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [isApplying, setIsApplying] = useState<boolean>(false);
   const [successToast, setSuccessToast] = useState<boolean>(false);
+
+  const getClubShortCode = (teamId?: string, fallback?: string) => {
+    const reg = teamId ? teams.find((t) => t.id === teamId) : undefined;
+    return reg?.clubShort || fallback || '-';
+  };
 
   React.useEffect(() => {
     if (totalFlightsPlanned && totalFlightsPlanned !== flightsCountInput) {
@@ -63,23 +71,29 @@ export default function FlightRotationMatrix({
     }
   }, [maxFlight, selectedFlightNum]);
 
-  // Sync selected flight number when currentFlightId prop changes
+  // Sync selected flight number when currentFlightId prop changes (RCO mode only)
   React.useEffect(() => {
-    if (currentFlightId) {
+    if (!readOnly && currentFlightId) {
       const flight = flights.find((f) => f.id === currentFlightId);
       if (flight && flight.flightNumber !== selectedFlightNum) {
         setSelectedFlightNum(flight.flightNumber);
       }
     }
-  }, [currentFlightId, flights]);
+  }, [currentFlightId, flights, readOnly]);
 
-  // Keep selected flight number within available range
-  React.useEffect(() => {
-    if (selectedFlightNum > maxFlight) {
-      setSelectedFlightNum(maxFlight);
-    }
-  }, [maxFlight, selectedFlightNum]);
-  const currentFlightList = flights.filter((f) => f.flightNumber === selectedFlightNum);
+  const sortedAllFlights = React.useMemo(
+    () =>
+      [...flights].sort((a, b) => {
+        if (a.flightNumber !== b.flightNumber) return a.flightNumber - b.flightNumber;
+        return a.raceNumber - b.raceNumber;
+      }),
+    [flights]
+  );
+
+  const currentFlightList =
+    selectedFlightNum === 0
+      ? sortedAllFlights
+      : sortedAllFlights.filter((f) => f.flightNumber === selectedFlightNum);
 
   // Compute live matrix metrics based on teams (N) and boats per race (K)
   const metrics = calculateFlightMatrixMetrics(
@@ -139,16 +153,16 @@ export default function FlightRotationMatrix({
         if (!mapping) {
           rowCells.push('-');
         } else if (mapping.isNoShow) {
-          rowCells.push('No Show');
+          rowCells.push('BYE');
         } else {
-          rowCells.push(mapping.teamName || mapping.clubShort || 'Team');
+          rowCells.push(getClubShortCode(mapping.teamId, mapping.clubShort));
         }
       }
 
       rows.push(rowCells);
     }
 
-    exportToCsv('Bundesliga_Flight_Matrix', headers, rows);
+    exportToCsv('Sailing_League_Flight_Matrix', headers, rows);
   };
 
   return (
@@ -210,6 +224,17 @@ export default function FlightRotationMatrix({
 
           {/* Flight Selector Buttons */}
           <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 max-w-full">
+            <button
+              type="button"
+              onClick={() => setSelectedFlightNum(0)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                selectedFlightNum === 0
+                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                  : 'bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200'
+              }`}
+            >
+              All Flights
+            </button>
             {Array.from({ length: maxFlight }, (_, i) => i + 1).map((fNum) => (
               <button
                 key={fNum}
@@ -230,56 +255,58 @@ export default function FlightRotationMatrix({
 
       {/* RCO Fleet Configuration Bar (Change Boats per Race K) */}
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center space-x-2">
-            <Sliders className="w-4 h-4 text-purple-600 shrink-0" />
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Boats / Race (K):
-            </label>
-            <input
-              type="number"
-              min={2}
-              max={18}
-              value={boatsCountInput}
-              onChange={(e) => setBoatsCountInput(Math.max(2, parseInt(e.target.value, 10) || 2))}
-              className="w-14 bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs text-center font-mono font-bold text-slate-900 focus:outline-none focus:border-purple-500 shadow-sm"
-            />
+        {!readOnly && (
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center space-x-2">
+              <Sliders className="w-4 h-4 text-purple-600 shrink-0" />
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Boats / Race (K):
+              </label>
+              <input
+                type="number"
+                min={2}
+                max={18}
+                value={boatsCountInput}
+                onChange={(e) => setBoatsCountInput(Math.max(2, parseInt(e.target.value, 10) || 2))}
+                className="w-14 bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs text-center font-mono font-bold text-slate-900 focus:outline-none focus:border-purple-500 shadow-sm"
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Grid className="w-4 h-4 text-purple-600 shrink-0" />
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Planned Flights:
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={flightsCountInput}
+                onChange={(e) => setFlightsCountInput(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="w-14 bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs text-center font-mono font-bold text-slate-900 focus:outline-none focus:border-purple-500 shadow-sm"
+              />
+            </div>
+
+            {(onUpdateLeagueConfig || onUpdateBoatsPerRace) && (
+              <button
+                type="button"
+                disabled={isApplying}
+                onClick={handleApplyConfig}
+                className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all flex items-center space-x-1.5 disabled:opacity-50"
+              >
+                <RotateCw className={`w-3.5 h-3.5 ${isApplying ? 'animate-spin' : ''}`} />
+                <span>{isApplying ? 'Calculating...' : 'Apply & Recalculate Matrix'}</span>
+              </button>
+            )}
+
+            {successToast && (
+              <span className="flex items-center space-x-1 text-xs font-bold text-emerald-600 animate-in fade-in">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Matrix updated!</span>
+              </span>
+            )}
           </div>
-
-          <div className="flex items-center space-x-2">
-            <Grid className="w-4 h-4 text-purple-600 shrink-0" />
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Planned Flights:
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={30}
-              value={flightsCountInput}
-              onChange={(e) => setFlightsCountInput(Math.max(1, parseInt(e.target.value, 10) || 1))}
-              className="w-14 bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-xs text-center font-mono font-bold text-slate-900 focus:outline-none focus:border-purple-500 shadow-sm"
-            />
-          </div>
-
-          {(onUpdateLeagueConfig || onUpdateBoatsPerRace) && (
-            <button
-              type="button"
-              disabled={isApplying}
-              onClick={handleApplyConfig}
-              className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all flex items-center space-x-1.5 disabled:opacity-50"
-            >
-              <RotateCw className={`w-3.5 h-3.5 ${isApplying ? 'animate-spin' : ''}`} />
-              <span>{isApplying ? 'Calculating...' : 'Apply & Recalculate Matrix'}</span>
-            </button>
-          )}
-
-          {successToast && (
-            <span className="flex items-center space-x-1 text-xs font-bold text-emerald-600 animate-in fade-in">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Matrix updated!</span>
-            </span>
-          )}
-        </div>
+        )}
 
         {/* Live Mathematical Dimensions Badge */}
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -336,8 +363,8 @@ export default function FlightRotationMatrix({
                     return (
                       <tr
                         key={race.id}
-                        onClick={() => onSelectFlight(race.id)}
-                        className={`cursor-pointer transition-colors ${
+                        onClick={() => onSelectFlight && onSelectFlight(race.id)}
+                        className={`${onSelectFlight ? 'cursor-pointer' : ''} transition-colors ${
                           isActive
                             ? 'bg-sky-50 ring-1 ring-sky-400'
                             : 'hover:bg-slate-50'
@@ -369,17 +396,17 @@ export default function FlightRotationMatrix({
                         {Array.from({ length: maxBoat }, (_, i) => {
                           const m = race.mappings.find((mp) => mp.boatNumber === i + 1);
                           const isBye = m?.isNoShow;
+                          const shortCode = m ? getClubShortCode(m.teamId, m.clubShort) : '-';
                           return (
                             <td
                               key={i}
-                              className={`px-3 py-2 text-center border border-slate-200 ${
+                              className={`px-3 py-2 text-center border border-slate-200 font-mono ${
                                 isBye
                                   ? 'bg-amber-50 text-amber-700 italic'
-                                  : 'text-slate-900 font-semibold'
+                                  : 'text-slate-900 font-bold'
                               }`}
-                              title={m?.teamName}
                             >
-                              {!m ? '-' : isBye ? 'BYE' : (m.clubShort || m.teamName || 'Team')}
+                              {!m ? '-' : isBye ? 'BYE' : shortCode}
                             </td>
                           );
                         })}
@@ -402,8 +429,8 @@ export default function FlightRotationMatrix({
           return (
             <div
               key={race.id}
-              onClick={() => onSelectFlight(race.id)}
-              className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+              onClick={() => onSelectFlight && onSelectFlight(race.id)}
+              className={`p-4 rounded-2xl border transition-all ${onSelectFlight ? 'cursor-pointer' : ''} ${
                 isCurrentActive
                   ? 'bg-slate-50 border-sky-500 ring-1 ring-sky-500 shadow-xl'
                   : 'bg-slate-50/60 border-slate-300/80 hover:border-slate-300'
@@ -444,6 +471,7 @@ export default function FlightRotationMatrix({
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
                 {race.mappings.map((m) => {
                   const isBye = m.isNoShow;
+                  const shortCode = getClubShortCode(m.teamId, m.clubShort);
                   return (
                     <div
                       key={m.boatNumber}
@@ -461,25 +489,15 @@ export default function FlightRotationMatrix({
                         >
                           Boat {m.boatNumber}
                         </span>
-                        <span
-                          className={`text-[9px] font-mono px-1 rounded ${
-                            isBye
-                              ? 'bg-amber-100 text-amber-800 font-black'
-                              : 'bg-slate-100 text-slate-600 font-semibold'
-                          }`}
-                        >
-                          {m.clubShort}
-                        </span>
                       </div>
                       <div
-                        className={`text-xs truncate ${
+                        className={`text-sm font-mono truncate ${
                           isBye
                             ? 'font-medium italic text-amber-700'
-                            : 'font-bold text-slate-900'
+                            : 'font-black text-slate-900'
                         }`}
-                        title={m.teamName}
                       >
-                        {m.teamName}
+                        {isBye ? 'BYE' : shortCode}
                       </div>
                     </div>
                   );

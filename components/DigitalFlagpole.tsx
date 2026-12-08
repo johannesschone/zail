@@ -459,7 +459,17 @@ export default function DigitalFlagpole({
   }, [flagpole?.countdownTargetTime, flagpole?.countdownSeconds]);
 
   // Compute zero-delay flags locally during start sequence when preset is known
+  const sequenceReachedZero = Boolean(
+    flagpole?.isStartSequence &&
+      flagpole?.countdownTargetTime &&
+      secondsRemaining === 0
+  );
+
   const effectiveFlags = (() => {
+    if (sequenceReachedZero) {
+      // Starting gun has fired at countdownTargetTime: all starting flags are down
+      return { top: undefined, bottom: undefined, rightTop: undefined, rightBottom: undefined };
+    }
     if (
       flagpole?.isStartSequence &&
       flagpole?.countdownTargetTime &&
@@ -498,25 +508,35 @@ export default function DigitalFlagpole({
   const hasFlags = !!(topDef || bottomDef || rightTopDef || rightBottomDef);
 
   // Post-start elapsed stopwatch (counts UP after 0:00 until finished or AP/reset)
+  const effectiveRaceStartedAt =
+    !hasFlags && (flagpole?.raceStartedAt || (sequenceReachedZero ? flagpole?.countdownTargetTime : undefined))
+      ? (flagpole?.raceStartedAt || flagpole?.countdownTargetTime)
+      : undefined;
+
+  const isCountingDown = Boolean(
+    !effectiveRaceStartedAt &&
+      (flagpole?.isStartSequence || (secondsRemaining !== null && secondsRemaining > 0))
+  );
+
   const [raceElapsedSeconds, setRaceElapsedSeconds] = useState<number | null>(() => {
-    if (flagpole?.raceStartedAt && !flagpole?.isStartSequence && !hasFlags) {
-      return Math.max(0, Math.floor((Date.now() - new Date(flagpole.raceStartedAt).getTime()) / 1000));
+    if (effectiveRaceStartedAt && !isCountingDown && !hasFlags) {
+      return Math.max(0, Math.floor((Date.now() - new Date(effectiveRaceStartedAt).getTime()) / 1000));
     }
     return null;
   });
 
   useEffect(() => {
-    if (!flagpole?.raceStartedAt || flagpole?.isStartSequence || hasFlags) {
+    if (!effectiveRaceStartedAt || isCountingDown || hasFlags) {
       setRaceElapsedSeconds(null);
       return;
     }
     const updateElapsed = () => {
-      setRaceElapsedSeconds(Math.max(0, Math.floor((Date.now() - new Date(flagpole.raceStartedAt!).getTime()) / 1000)));
+      setRaceElapsedSeconds(Math.max(0, Math.floor((Date.now() - new Date(effectiveRaceStartedAt).getTime()) / 1000)));
     };
     updateElapsed();
     const interval = setInterval(updateElapsed, 1000);
     return () => clearInterval(interval);
-  }, [flagpole?.raceStartedAt, flagpole?.isStartSequence, hasFlags]);
+  }, [effectiveRaceStartedAt, isCountingDown, hasFlags]);
 
   useEffect(() => {
     if (flagpole?.description) {
@@ -721,7 +741,7 @@ export default function DigitalFlagpole({
       </div>
 
       {/* Active Start Sequence Countdown Ticker */}
-      {Boolean(flagpole?.isStartSequence || (secondsRemaining !== null && secondsRemaining > 0)) && (
+      {isCountingDown && (
         <div className="mt-4 bg-gradient-to-r from-red-600 via-amber-600 to-orange-500 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between animate-pulse">
           <div className="flex items-center space-x-2.5">
             <span className="w-3 h-3 rounded-full bg-white animate-ping" />
@@ -731,6 +751,11 @@ export default function DigitalFlagpole({
                 {flagpole?.activeClassName && (
                   <span className="bg-white/20 border border-white/30 px-2 py-0.5 rounded-full font-bold">
                     {flagpole.activeClassName}
+                  </span>
+                )}
+                {flagpole?.activeFlightNumber && (
+                  <span className="bg-black/30 border border-white/30 px-2 py-0.5 rounded-full font-bold">
+                    Flight {flagpole.activeFlightNumber}
                   </span>
                 )}
                 {flagpole?.activeRaceNumber && (
@@ -753,7 +778,7 @@ export default function DigitalFlagpole({
       )}
 
       {/* Post-Start Elapsed Race Stopwatch (after 0:00 until finished/AP/reset) */}
-      {raceElapsedSeconds !== null && !flagpole?.isStartSequence && !hasFlags && (
+      {raceElapsedSeconds !== null && !isCountingDown && !hasFlags && (
         <div className="mt-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
             <span className="w-3 h-3 rounded-full bg-white animate-ping" />
@@ -763,6 +788,11 @@ export default function DigitalFlagpole({
                 {flagpole?.activeClassName && (
                   <span className="bg-white/20 border border-white/30 px-2 py-0.5 rounded-full font-bold">
                     {flagpole.activeClassName}
+                  </span>
+                )}
+                {flagpole?.activeFlightNumber && (
+                  <span className="bg-black/25 border border-white/30 px-2 py-0.5 rounded-full font-bold">
+                    Flight {flagpole.activeFlightNumber}
                   </span>
                 )}
                 {flagpole?.activeRaceNumber && (
@@ -786,8 +816,14 @@ export default function DigitalFlagpole({
       {provisionalResults && provisionalResults.length > 0 && (
         <div className="mt-4 p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-black uppercase tracking-wider text-sky-900 flex items-center space-x-1.5">
+            <div className="text-xs font-black uppercase tracking-wider text-sky-900 flex items-center space-x-1.5 flex-wrap gap-y-1">
               <span>Latest Results</span>
+              {(flagpole?.activeFlightNumber || flagpole?.activeRaceNumber) && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 normal-case">
+                  {flagpole?.activeFlightNumber ? `Flight ${flagpole.activeFlightNumber} • ` : ''}
+                  {flagpole?.activeRaceNumber ? `Race ${flagpole.activeRaceNumber}` : ''}
+                </span>
+              )}
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 normal-case">
                 provisional
               </span>

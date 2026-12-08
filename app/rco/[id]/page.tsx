@@ -173,9 +173,18 @@ export default function RcoRaceControlPage() {
 
       // Auto-end live display if all boats have finished in the active race
       if (r?.currentRaceInfo?.activeRaceNumber || r?.currentRaceInfo?.activeFlightId) {
+        const isLeagueRegatta = r.type === 'league';
         const activeFlight = r.currentRaceInfo.activeFlightId
           ? fList.find((f) => f.id === r.currentRaceInfo!.activeFlightId)
-          : fList.find((f) => f.raceNumber === r.currentRaceInfo!.activeRaceNumber);
+          : isLeagueRegatta && r.currentRaceInfo.activeFlightNumber
+          ? fList.find(
+              (f) =>
+                f.flightNumber === r.currentRaceInfo!.activeFlightNumber &&
+                f.raceNumber === r.currentRaceInfo!.activeRaceNumber
+            )
+          : !isLeagueRegatta
+          ? fList.find((f) => f.raceNumber === r.currentRaceInfo!.activeRaceNumber)
+          : undefined;
         if (activeFlight && activeFlight.mappings && activeFlight.mappings.length > 0) {
           const flightResults = resList.filter((res) => res.raceId === activeFlight.id);
           const allBoatsFinished = activeFlight.mappings.every((m) =>
@@ -184,8 +193,20 @@ export default function RcoRaceControlPage() {
             )
           );
           if (allBoatsFinished) {
+            const nextLiveByClass = { ...(r.currentRaceInfo.liveRacesByClass || {}) };
+            for (const [clsKey, info] of Object.entries(nextLiveByClass)) {
+              if (info?.flightId === activeFlight.id) {
+                delete nextLiveByClass[clsKey];
+              }
+            }
             await regattaService.updateRegatta(id, {
-              currentRaceInfo: { ...r.currentRaceInfo, activeRaceNumber: 0, activeFlightId: undefined },
+              currentRaceInfo: {
+                ...r.currentRaceInfo,
+                liveRacesByClass: nextLiveByClass,
+                activeRaceNumber: 0,
+                activeFlightNumber: undefined,
+                activeFlightId: undefined,
+              },
             });
           }
         }
@@ -238,6 +259,7 @@ export default function RcoRaceControlPage() {
     const existingLiveByClass = { ...(regatta.currentRaceInfo?.liveRacesByClass || {}) };
     existingLiveByClass[activeClassKey] = {
       raceNumber: currentFlight.raceNumber,
+      flightNumber: currentFlight.flightNumber,
       flightId: currentFlight.id,
     };
 
@@ -305,9 +327,20 @@ export default function RcoRaceControlPage() {
     const wasPrevLive =
       prevFlight?.status === 'running' ||
       classLive?.flightId === prevId ||
-      classLive?.raceNumber === prevFlight?.raceNumber ||
+      (!isLeague && Boolean(prevFlight && classLive?.raceNumber === prevFlight.raceNumber)) ||
+      (isLeague &&
+        Boolean(
+          prevFlight &&
+            classLive?.flightNumber === prevFlight.flightNumber &&
+            classLive?.raceNumber === prevFlight.raceNumber
+        )) ||
       regatta.currentRaceInfo?.activeFlightId === prevId ||
-      (prevFlight && regatta.currentRaceInfo?.activeRaceNumber === prevFlight.raceNumber && regatta.currentRaceInfo.activeRaceNumber > 0);
+      (!isLeague &&
+        Boolean(
+          prevFlight &&
+            regatta.currentRaceInfo?.activeRaceNumber === prevFlight.raceNumber &&
+            regatta.currentRaceInfo.activeRaceNumber > 0
+        ));
 
     if (wasPrevLive) {
       const nextLiveByClass = { ...liveByClass };
@@ -326,6 +359,7 @@ export default function RcoRaceControlPage() {
           totalRacesPlanned: regatta.currentRaceInfo?.totalRacesPlanned || flights.length,
           liveRacesByClass: nextLiveByClass,
           activeRaceNumber: hasRemaining ? remaining[0].raceNumber : 0,
+          activeFlightNumber: hasRemaining ? remaining[0].flightNumber : undefined,
           activeFlightId: hasRemaining ? remaining[0].flightId : undefined,
         },
       });
@@ -574,10 +608,18 @@ export default function RcoRaceControlPage() {
       Boolean(regatta?.currentRaceInfo?.liveRacesByClass);
     if (hasClassTracking) {
       const classLiveInfo = regatta?.currentRaceInfo?.liveRacesByClass?.[activeClassKey];
-      return Boolean(
-        classLiveInfo &&
-          (classLiveInfo.flightId === f.id || classLiveInfo.raceNumber === f.raceNumber)
-      );
+      if (!classLiveInfo) return false;
+      if (classLiveInfo.flightId) {
+        return classLiveInfo.flightId === f.id;
+      }
+      if (isLeague) {
+        return Boolean(
+          classLiveInfo.flightNumber &&
+            classLiveInfo.flightNumber === f.flightNumber &&
+            classLiveInfo.raceNumber === f.raceNumber
+        );
+      }
+      return classLiveInfo.raceNumber === f.raceNumber;
     }
     return isLeague
       ? f.status === 'running' || regatta?.currentRaceInfo?.activeFlightId === f.id
@@ -857,6 +899,8 @@ export default function RcoRaceControlPage() {
               description: update.description,
               soundSignal: update.soundSignal || (update.flagId === '1' ? '1 long horn signal' : '1 horn signal'),
               activeRaceNumber: currentFlight?.raceNumber || regatta.currentRaceInfo?.activeRaceNumber || 1,
+              activeFlightNumber: currentFlight?.flightNumber || regatta.currentRaceInfo?.activeFlightNumber,
+              activeFlightId: currentFlight?.id || regatta.currentRaceInfo?.activeFlightId,
               activeClassName: update.activeClassName || (selectedClass !== 'all' ? selectedClass : undefined),
               countdownSeconds: update.countdownSeconds,
               countdownTargetTime: update.countdownTargetTime || (update.countdownSeconds && update.countdownSeconds > 0

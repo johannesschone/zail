@@ -54,6 +54,8 @@ export interface FlagpoleState {
   soundSignal?: string; // e.g. "2 Hupsignale"
   participantNotice?: string; // Custom instruction / note for participants
   activeRaceNumber?: number; // Currently counting down or active race number
+  activeFlightNumber?: number; // Currently counting down or active flight number (league)
+  activeFlightId?: string; // Exact flight/race ID for disambiguation across flights
   activeClassName?: string; // Currently active/starting boat class (for multi-class regattas)
   countdownSeconds?: number;
   countdownTargetTime?: string; // ISO date string when countdown hits 0
@@ -106,7 +108,7 @@ export interface Regatta {
     courseConfigured?: boolean;
     flagpole?: FlagpoleState;
     flagpolesByClass?: { [className: string]: FlagpoleState };
-    liveRacesByClass?: { [className: string]: { raceNumber: number; flightId?: string } };
+    liveRacesByClass?: { [className: string]: { raceNumber: number; flightId?: string; flightNumber?: number } };
     imageUrl?: string;
     address?: string;
     registrationOpensAt?: string;

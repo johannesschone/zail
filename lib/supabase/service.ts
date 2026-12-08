@@ -493,6 +493,9 @@ function notifySubscribers() {
 // ============================================================================
 // REGATTA SERVICE (SUPABASE CRUD WITH IN-MEMORY FALLBACK)
 // ============================================================================
+// Per-regatta sequential update queue to prevent concurrent currentRaceInfo overwrites
+const regattaUpdateQueues = new Map<string, Promise<void>>();
+
 export const regattaService = {
   init() {
     initClientStorage();
@@ -662,107 +665,114 @@ export const regattaService = {
   },
 
   async updateRegatta(id: string, updates: Partial<Regatta>): Promise<void> {
-    initClientStorage();
-    const existingMem = memoryRegattas.find(r => r.id === id);
+    const previous = regattaUpdateQueues.get(id) || Promise.resolve();
+    const run = previous.then(async () => {
+      initClientStorage();
+      const existingMem = memoryRegattas.find(r => r.id === id);
 
-    // Safely merge currentRaceInfo with latest DB/memory state so classes & other devices' flagpoles/liveRaces aren't wiped
-    let mergedUpdates: Partial<Regatta> = { ...updates };
-    if (updates.currentRaceInfo !== undefined) {
-      let baseInfo: any = existingMem?.currentRaceInfo || {};
+      // Safely merge currentRaceInfo with latest DB/memory state so classes & other devices' flagpoles/liveRaces aren't wiped
+      let mergedUpdates: Partial<Regatta> = { ...updates };
+      if (updates.currentRaceInfo !== undefined) {
+        let baseInfo: any = existingMem?.currentRaceInfo || {};
+        if (isSupabaseConfigured && supabase) {
+          try {
+            const { data: latestRow } = await supabase
+              .from('regattas')
+              .select('current_race_info')
+              .eq('id', id)
+              .single();
+            if (latestRow?.current_race_info && typeof latestRow.current_race_info === 'object') {
+              baseInfo = latestRow.current_race_info;
+            }
+          } catch {}
+        }
+        mergedUpdates.currentRaceInfo = {
+          ...baseInfo,
+          ...updates.currentRaceInfo,
+          classes: updates.classes || updates.currentRaceInfo.classes || baseInfo.classes || existingMem?.classes,
+          flagpolesByClass: {
+            ...(baseInfo.flagpolesByClass || {}),
+            ...(updates.currentRaceInfo.flagpolesByClass || {}),
+          },
+          liveRacesByClass: updates.currentRaceInfo.liveRacesByClass !== undefined
+            ? updates.currentRaceInfo.liveRacesByClass
+            : baseInfo.liveRacesByClass,
+        };
+      }
+
       if (isSupabaseConfigured && supabase) {
         try {
-          const { data: latestRow } = await supabase
-            .from('regattas')
-            .select('current_race_info')
-            .eq('id', id)
-            .single();
-          if (latestRow?.current_race_info && typeof latestRow.current_race_info === 'object') {
-            baseInfo = latestRow.current_race_info;
-          }
-        } catch {}
-      }
-      mergedUpdates.currentRaceInfo = {
-        ...baseInfo,
-        ...updates.currentRaceInfo,
-        classes: updates.classes || updates.currentRaceInfo.classes || baseInfo.classes || existingMem?.classes,
-        flagpolesByClass: {
-          ...(baseInfo.flagpolesByClass || {}),
-          ...(updates.currentRaceInfo.flagpolesByClass || {}),
-        },
-        liveRacesByClass: updates.currentRaceInfo.liveRacesByClass !== undefined
-          ? updates.currentRaceInfo.liveRacesByClass
-          : baseInfo.liveRacesByClass,
-      };
-    }
-
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const row = mapRegattaToRow(mergedUpdates);
-        delete row.id;
-        const { error } = await supabase
-          .from('regattas')
-          .update(row)
-          .eq('id', id);
-
-        if (error) {
-          console.warn('First updateRegatta attempt failed, retrying without optional top-level columns:', error);
-          delete row.image_url;
-          delete row.address;
-          delete row.registration_opens_at;
-          const retryRes = await supabase
+          const row = mapRegattaToRow(mergedUpdates);
+          delete row.id;
+          const { error } = await supabase
             .from('regattas')
             .update(row)
             .eq('id', id);
-          if (retryRes.error) {
-            console.error('Supabase updateRegatta error after fallback:', retryRes.error);
-          }
-        }
-      } catch (err) {
-        console.warn(`Supabase updateRegatta(${id}) error:`, err);
-      }
-    }
 
-    const reg = memoryRegattas.find(r => r.id === id);
-    if (reg) {
-      Object.assign(reg, mergedUpdates);
-      if (!reg.currentRaceInfo) reg.currentRaceInfo = {} as any;
-      if (mergedUpdates.imageUrl !== undefined) reg.currentRaceInfo!.imageUrl = mergedUpdates.imageUrl;
-      if (mergedUpdates.address !== undefined) reg.currentRaceInfo!.address = mergedUpdates.address;
-      if (mergedUpdates.registrationOpensAt !== undefined) reg.currentRaceInfo!.registrationOpensAt = mergedUpdates.registrationOpensAt;
-      if (mergedUpdates.classes !== undefined) reg.currentRaceInfo!.classes = mergedUpdates.classes;
-    }
-
-    // Ensure non-league regattas have enough race flights up to max planned races across all classes
-    if (reg?.type !== 'league' && (updates.classes !== undefined || updates.totalRacesPlanned !== undefined)) {
-      const classMax = updates.classes?.length
-        ? Math.max(...updates.classes.map((c) => c.totalRacesPlanned || 5), 1)
-        : 0;
-      const targetMax = Math.max(updates.totalRacesPlanned || 0, classMax);
-      if (targetMax > 0) {
-        const existingFlights = await this.getLeagueFlights(id);
-        const existingMaxRace = existingFlights.reduce((max, f) => Math.max(max, f.raceNumber), 0);
-        if (targetMax > existingMaxRace) {
-          const baseMappings = existingFlights[0]?.mappings || [];
-          const newFlights: LeagueFlight[] = [];
-          for (let r = existingMaxRace + 1; r <= targetMax; r++) {
-            newFlights.push({
-              id: `race-${id}-${r}`,
-              regattaId: id,
-              flightNumber: 1,
-              raceNumber: r,
-              status: 'pending',
-              mappings: baseMappings,
-            });
+          if (error) {
+            console.warn('First updateRegatta attempt failed, retrying without optional top-level columns:', error);
+            delete row.image_url;
+            delete row.address;
+            delete row.registration_opens_at;
+            const retryRes = await supabase
+              .from('regattas')
+              .update(row)
+              .eq('id', id);
+            if (retryRes.error) {
+              console.error('Supabase updateRegatta error after fallback:', retryRes.error);
+            }
           }
-          if (isSupabaseConfigured && supabase && newFlights.length > 0) {
-            await supabase.from('league_flights').insert(newFlights.map(mapFlightToRow));
-          }
-          memoryFlights.push(...newFlights);
+        } catch (err) {
+          console.warn(`Supabase updateRegatta(${id}) error:`, err);
         }
       }
-    }
 
-    notifySubscribers();
+      const reg = memoryRegattas.find(r => r.id === id);
+      if (reg) {
+        Object.assign(reg, mergedUpdates);
+        if (!reg.currentRaceInfo) reg.currentRaceInfo = {} as any;
+        if (mergedUpdates.imageUrl !== undefined) reg.currentRaceInfo!.imageUrl = mergedUpdates.imageUrl;
+        if (mergedUpdates.address !== undefined) reg.currentRaceInfo!.address = mergedUpdates.address;
+        if (mergedUpdates.registrationOpensAt !== undefined) reg.currentRaceInfo!.registrationOpensAt = mergedUpdates.registrationOpensAt;
+        if (mergedUpdates.classes !== undefined) reg.currentRaceInfo!.classes = mergedUpdates.classes;
+      }
+
+      // Ensure non-league regattas have enough race flights up to max planned races across all classes
+      if (reg?.type !== 'league' && (updates.classes !== undefined || updates.totalRacesPlanned !== undefined)) {
+        const classMax = updates.classes?.length
+          ? Math.max(...updates.classes.map((c) => c.totalRacesPlanned || 5), 1)
+          : 0;
+        const targetMax = Math.max(updates.totalRacesPlanned || 0, classMax);
+        if (targetMax > 0) {
+          const existingFlights = await this.getLeagueFlights(id);
+          const existingMaxRace = existingFlights.reduce((max, f) => Math.max(max, f.raceNumber), 0);
+          if (targetMax > existingMaxRace) {
+            const baseMappings = existingFlights[0]?.mappings || [];
+            const newFlights: LeagueFlight[] = [];
+            for (let r = existingMaxRace + 1; r <= targetMax; r++) {
+              newFlights.push({
+                id: `race-${id}-${r}`,
+                regattaId: id,
+                flightNumber: 1,
+                raceNumber: r,
+                status: 'pending',
+                mappings: baseMappings,
+              });
+            }
+            if (isSupabaseConfigured && supabase && newFlights.length > 0) {
+              await supabase.from('league_flights').insert(newFlights.map(mapFlightToRow));
+            }
+            memoryFlights.push(...newFlights);
+          }
+        }
+      }
+
+      notifySubscribers();
+    });
+
+    const settled = run.catch(() => {});
+    regattaUpdateQueues.set(id, settled);
+    return run;
   },
 
   async deleteRegatta(id: string): Promise<void> {

@@ -9,7 +9,8 @@ import {
   LeagueFlight, 
   RaceResult, 
   RegattaDocument,
-  ProtestEntry
+  ProtestEntry,
+  FlagpoleState
 } from '@/lib/types';
 import { 
   regattaService, 
@@ -36,7 +37,8 @@ import {
   Printer,
   ChevronRight,
   Sparkles,
-  Clock
+  Clock,
+  Grid
 } from 'lucide-react';
 import { formatDateRange, getEffectiveRegattaStatus } from '@/lib/utils';
 import NoticeBoard from '@/components/NoticeBoard';
@@ -45,6 +47,7 @@ import RegistrationModal from '@/components/RegistrationModal';
 import CompetitorProtestModal from '@/components/CompetitorProtestModal';
 import PrintableResultsModal from '@/components/PrintableResultsModal';
 import DigitalFlagpole from '@/components/DigitalFlagpole';
+import FlightRotationMatrix from '@/components/rco/FlightRotationMatrix';
 
 function formatWindTimestamp(isoString?: string): string {
   if (!isoString) return '';
@@ -74,15 +77,15 @@ function RegattaDetailContent() {
   const [results, setResults] = useState<RaceResult[]>([]);
   const [documents, setDocuments] = useState<RegattaDocument[]>([]);
   const [protests, setProtests] = useState<ProtestEntry[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'results' | 'entries' | 'documents'>(() => {
-    if (tabParam === 'results' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
+  const [activeTab, setActiveTab] = useState<'overview' | 'results' | 'matrix' | 'entries' | 'documents'>(() => {
+    if (tabParam === 'results' || tabParam === 'matrix' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
       return tabParam;
     }
     return 'overview';
   });
 
   useEffect(() => {
-    if (tabParam === 'results' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
+    if (tabParam === 'results' || tabParam === 'matrix' || tabParam === 'entries' || tabParam === 'documents' || tabParam === 'overview') {
       setActiveTab(tabParam);
     }
   }, [tabParam]);
@@ -217,10 +220,30 @@ function RegattaDetailContent() {
               <span className="text-xs text-slate-700 font-medium">
                 {liveClassEntries.length > 0
                   ? hasMultiClassesHeader
-                    ? `${liveClassEntries.map(([cls, info]) => `${cls === 'ALL' ? 'All Classes' : cls}: Race ${info.raceNumber}`).join(' • ')} on the water`
-                    : `Race ${liveClassEntries[0][1].raceNumber} on the water`
+                    ? `${liveClassEntries
+                        .map(([cls, info]) => {
+                          const flightNum =
+                            info.flightNumber ||
+                            (info.flightId ? flights.find((f) => f.id === info.flightId)?.flightNumber : undefined);
+                          const raceLabel =
+                            isLeague && flightNum
+                              ? `Flight ${flightNum} • Race ${info.raceNumber}`
+                              : `Race ${info.raceNumber}`;
+                          return `${cls === 'ALL' ? 'All Classes' : cls}: ${raceLabel}`;
+                        })
+                        .join(' • ')} on the water`
+                    : (() => {
+                        const info = liveClassEntries[0][1];
+                        const flightNum =
+                          info.flightNumber ||
+                          (info.flightId ? flights.find((f) => f.id === info.flightId)?.flightNumber : undefined) ||
+                          regatta.currentRaceInfo?.activeFlightNumber;
+                        return isLeague && flightNum
+                          ? `Flight ${flightNum} • Race ${info.raceNumber} on the water`
+                          : `Race ${info.raceNumber} on the water`;
+                      })()
                   : runningRace
-                  ? `Race ${runningRace.raceNumber} on the water`
+                  ? `${isLeague && runningRace.flightNumber ? `Flight ${runningRace.flightNumber} • ` : ''}Race ${runningRace.raceNumber} on the water`
                   : allRacesFinished
                   ? `All ${flights.length} races complete`
                   : `${finishedRacesCount} of ${flights.length} races done`}
@@ -386,6 +409,7 @@ function RegattaDetailContent() {
         {[
           { key: 'overview', label: 'Overview', icon: Waves },
           { key: 'results', label: 'Results & Standings', icon: Trophy },
+          ...(isLeague ? [{ key: 'matrix', label: 'Flight Matrix', icon: Grid }] : []),
           { key: 'entries', label: `Registrations (${registrations.length})`, icon: Users },
           { key: 'documents', label: `Notices (${documents.length})`, icon: FileText },
         ].map((tab) => {
@@ -428,14 +452,64 @@ function RegattaDetailContent() {
           return gt === 'gate' ? 'Finish Gate' : 'Single Mark';
         };
 
-        const getProvisionalResults = (clsKey?: string, raceNum?: number) => {
-          const classLive = clsKey ? regatta.currentRaceInfo?.liveRacesByClass?.[clsKey] : undefined;
-          const targetFlight =
+        const resolveTargetFlight = (clsKey?: string, fp?: FlagpoleState) => {
+          const classLive = clsKey
+            ? regatta.currentRaceInfo?.liveRacesByClass?.[clsKey]
+            : regatta.currentRaceInfo?.liveRacesByClass?.ALL;
+          if (isLeague) {
+            return (
+              (fp?.activeFlightId ? flights.find((f) => f.id === fp.activeFlightId) : undefined) ||
+              (classLive?.flightId ? flights.find((f) => f.id === classLive.flightId) : undefined) ||
+              (fp?.activeFlightNumber && fp?.activeRaceNumber
+                ? flights.find(
+                    (f) => f.flightNumber === fp.activeFlightNumber && f.raceNumber === fp.activeRaceNumber
+                  )
+                : undefined) ||
+              (classLive?.flightNumber && classLive?.raceNumber
+                ? flights.find(
+                    (f) => f.flightNumber === classLive.flightNumber && f.raceNumber === classLive.raceNumber
+                  )
+                : undefined) ||
+              (regatta.currentRaceInfo?.activeFlightId
+                ? flights.find((f) => f.id === regatta.currentRaceInfo?.activeFlightId)
+                : undefined) ||
+              (regatta.currentRaceInfo?.activeFlightNumber && regatta.currentRaceInfo?.activeRaceNumber
+                ? flights.find(
+                    (f) =>
+                      f.flightNumber === regatta.currentRaceInfo?.activeFlightNumber &&
+                      f.raceNumber === regatta.currentRaceInfo?.activeRaceNumber
+                  )
+                : undefined) ||
+              flights.find((f) => f.status === 'running')
+            );
+          }
+          return (
+            (fp?.activeFlightId ? flights.find((f) => f.id === fp.activeFlightId) : undefined) ||
             (classLive?.flightId ? flights.find((f) => f.id === classLive.flightId) : undefined) ||
-            (raceNum ? flights.find((f) => f.raceNumber === raceNum) : undefined) ||
+            (fp?.activeRaceNumber ? flights.find((f) => f.raceNumber === fp.activeRaceNumber) : undefined) ||
             (classLive?.raceNumber ? flights.find((f) => f.raceNumber === classLive.raceNumber) : undefined) ||
             flights.find((f) => f.status === 'running') ||
-            flights[0];
+            flights[0]
+          );
+        };
+
+        const enrichFlagpoleForDisplay = (clsKey: string | undefined, fp: FlagpoleState): FlagpoleState => {
+          const matchedFlight = resolveTargetFlight(clsKey, fp);
+          const classLive = clsKey
+            ? regatta.currentRaceInfo?.liveRacesByClass?.[clsKey]
+            : regatta.currentRaceInfo?.liveRacesByClass?.ALL;
+          return {
+            ...fp,
+            activeClassName: fp.activeClassName || (clsKey && clsKey !== 'ALL' ? clsKey : undefined),
+            activeFlightId: isLeague ? fp.activeFlightId || matchedFlight?.id : fp.activeFlightId,
+            activeFlightNumber: isLeague
+              ? fp.activeFlightNumber || classLive?.flightNumber || matchedFlight?.flightNumber
+              : fp.activeFlightNumber,
+          };
+        };
+
+        const getProvisionalResults = (clsKey?: string, fp?: FlagpoleState) => {
+          const targetFlight = resolveTargetFlight(clsKey, fp);
           if (!targetFlight) return [];
           const isClassFiltered = Boolean(clsKey && clsKey !== 'ALL');
           const classRegs = isClassFiltered
@@ -532,12 +606,13 @@ function RegattaDetailContent() {
                   const fpCourse =
                     fpClsObj?.courseSettings ||
                     (clsKey === 'ALL' || regatta.classes?.length === 1 ? regatta : {});
+                  const enrichedFp = enrichFlagpoleForDisplay(clsKey, fp);
                   return (
                     <DigitalFlagpole
                       key={clsKey}
-                      flagpole={{ ...fp, activeClassName: fp.activeClassName || (clsKey !== 'ALL' ? clsKey : undefined) }}
+                      flagpole={enrichedFp}
                       mode="display"
-                      provisionalResults={getProvisionalResults(clsKey, fp.activeRaceNumber)}
+                      provisionalResults={getProvisionalResults(clsKey, enrichedFp)}
                       courseSettings={fpCourse}
                       onViewAllResults={() => {
                         if (clsKey !== 'ALL') setResultsClassFilter(clsKey);
@@ -547,15 +622,18 @@ function RegattaDetailContent() {
                   );
                 })}
               </div>
-            ) : (overviewClassFilter === 'all' && isActiveFp(regatta.currentRaceInfo?.flagpole)) ? (
-              <DigitalFlagpole
-                flagpole={regatta.currentRaceInfo?.flagpole}
-                mode="display"
-                provisionalResults={getProvisionalResults(undefined, regatta.currentRaceInfo?.flagpole?.activeRaceNumber)}
-                courseSettings={regatta}
-                onViewAllResults={() => setActiveTab('results')}
-              />
-            ) : null}
+            ) : (overviewClassFilter === 'all' && isActiveFp(regatta.currentRaceInfo?.flagpole)) ? (() => {
+              const enrichedFp = enrichFlagpoleForDisplay(undefined, regatta.currentRaceInfo!.flagpole!);
+              return (
+                <DigitalFlagpole
+                  flagpole={enrichedFp}
+                  mode="display"
+                  provisionalResults={getProvisionalResults(undefined, enrichedFp)}
+                  courseSettings={regatta}
+                  onViewAllResults={() => setActiveTab('results')}
+                />
+              );
+            })() : null}
 
             {/* Course Settings fallback bar when no flagpole is active yet */}
             {visibleFlagpoleEntries.length === 0 && !(overviewClassFilter === 'all' && isActiveFp(regatta.currentRaceInfo?.flagpole)) && overviewClassFilter === 'all' && (
@@ -848,6 +926,20 @@ function RegattaDetailContent() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* TAB: FLIGHT MATRIX (League Only, Read-Only & Short Codes Only) */}
+      {isLeague && activeTab === 'matrix' && (
+        <div className="space-y-4">
+          <FlightRotationMatrix
+            flights={flights}
+            teams={registrations}
+            boatsPerRace={regatta.boatsPerRace || 6}
+            totalFlightsPlanned={regatta.currentRaceInfo?.totalFlightsPlanned}
+            currentFlightId={regatta.currentRaceInfo?.activeFlightId || null}
+            readOnly
+          />
         </div>
       )}
 
